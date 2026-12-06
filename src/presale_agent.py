@@ -1,8 +1,10 @@
-"""The presale agent: language switching wired into the LiveKit pipeline.
+"""The presale agent: language switching and the scope guard in the LiveKit pipeline.
 
 - ``on_user_turn_completed`` applies the switch policy, logs switches, adds a
   one-turn reply-language note to the LLM context, and sets the per-language
-  endpointing delay.
+  endpointing delay. It then runs the scope guard: a clear out-of-scope or
+  escalation request gets a fixed reply and the LLM is skipped; an unclear hint
+  adds a one-turn note for the LLM.
 - ``tts_node`` reads the start of each reply and sets the Sarvam language code
   ("hi-IN" or "en-IN") from its script before synthesis starts.
 """
@@ -13,11 +15,13 @@ import logging
 from collections.abc import AsyncIterable
 
 from livekit import rtc
-from livekit.agents import Agent, ModelSettings, llm
+from livekit.agents import Agent, ModelSettings, StopResponse, llm
 
 from src.language import LanguageState, peek_language
+from src.scope_guard import ScopeGuard, Verdict
 
 logger = logging.getLogger("voicebot.language")
+scope_logger = logging.getLogger("voicebot.scope")
 
 
 class PresaleAgent(Agent):
@@ -30,11 +34,13 @@ class PresaleAgent(Agent):
         language_state: LanguageState,
         tts_language_codes: dict[str, str],
         endpointing_delays: dict[str, float],
+        scope_guard: ScopeGuard | None = None,
     ) -> None:
         super().__init__(instructions=instructions)
         self.language_state = language_state
         self._tts_codes = tts_language_codes
         self._delays = endpointing_delays
+        self.scope_guard = scope_guard
         self._tts_language: str | None = None
         self.last_stt_language: str | None = None
 
@@ -56,12 +62,41 @@ class PresaleAgent(Agent):
             self._apply_endpointing(decision.language)
         elif decision.ask_choice:
             logger.info("language unclear on first turn; asking English or Hindi")
-        # The note lives in this turn's temporary context only, so the chat
-        # history (and every detail the caller gave) is kept unchanged. It is
+
+        verdict = self.scope_guard.check(text) if self.scope_guard else None
+        if verdict is not None and verdict.action != "none":
+            scope_logger.info(
+                "scope hit action=%s category=%s lang=%s keywords=%s",
+                verdict.action, verdict.category, state.current, list(verdict.matches),
+            )
+            if verdict.skips_llm:
+                await self._speak_fixed_reply(text, verdict)
+                raise StopResponse()
+
+        # Notes live in this turn's temporary context only, so the chat
+        # history (and every detail the caller gave) is kept unchanged. They are
         # added only when needed: any change to turn_ctx makes LiveKit discard
         # its preemptive reply and call the LLM again.
+        notes: list[str] = []
         if decision.note_needed:
-            turn_ctx.add_message(role="system", content=state.note(decision))
+            notes.append(state.note(decision))
+        if verdict is not None and verdict.action == "steer":
+            notes.extend(verdict.notes)
+        for note in notes:
+            turn_ctx.add_message(role="system", content=note)
+
+    async def _speak_fixed_reply(self, text: str, verdict: Verdict) -> None:
+        """Speak the fixed reply for ``verdict`` and keep the exchange in the history.
+
+        Skipping the LLM also skips LiveKit's own history update, so the
+        caller's message is added here and ``say`` adds the reply.
+        """
+        assert self.scope_guard is not None
+        reply = self.scope_guard.reply(verdict, self.language_state.current)
+        history = self.chat_ctx.copy()
+        history.add_message(role="user", content=text)
+        await self.update_chat_ctx(history)
+        self.session.say(reply)
 
     async def tts_node(
         self, text: AsyncIterable[str], model_settings: ModelSettings

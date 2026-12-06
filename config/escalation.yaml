@@ -1,0 +1,207 @@
+# Escalation triggers and all fixed (canned) replies of the scope guard.
+# Same matching rules as scope_keywords.yaml (whole words, "*" = any ending,
+# quote yes/no). Replies may use $company (English name) and $company_hi
+# (Devanagari name). Hindi replies use Devanagari only and feminine forms.
+# Each category lists several variants; they are used in turn so a repeated
+# question does not get the same words twice.
+
+# Checked first, in this order. The first category that matches wins.
+triggers:
+  abuse:
+    - stupid
+    - idiot*
+    - moron*
+    - shut up
+    - dumb
+    - fuck*
+    - shit
+    - bastard*
+    - bitch*
+    - asshole*
+    - chutiya*
+    - madarchod
+    - behenchod
+    - bhenchod
+    - harami*
+    - kamina
+    - kamine
+    - gaandu
+    - चूतिया
+    - चुतिया
+    - मादरचोद
+    - बहनचोद
+    - हरामी
+    - कमीना
+    - कमीने
+    - गांडू
+    - बेवकूफ
+    - बेवकूफ़
+  human:
+    - talk to a human
+    - want a human
+    - need a human
+    - get me a human
+    - want a person
+    - need a person
+    - speak to a human
+    - talk to a person
+    - speak to a person
+    - talk to someone
+    - speak to someone
+    - talk to a manager
+    - speak to a manager
+    - real person
+    - human agent
+    - live agent
+    - customer care
+    - representative
+    - supervisor
+    - insaan se
+    - insan se
+    - इंसान से
+    - असली इंसान
+    - कस्टमर केयर
+    - मैनेजर से
+    - किसी से बात
+    - kisi se baat
+    - manager se baat
+  legal:
+    - legal*
+    - lawsuit*
+    - lawyer*
+    - attorney*
+    - complian*
+    - gdpr
+    - dpdp
+    - hipaa
+    - regulat*
+    - liabilit*
+    - court
+    - कानून*
+    - कानूनी
+    - वकील
+    - अनुपालन
+    - कंप्लायंस
+    - कम्प्लायंस
+    - कंप्लाएंस
+    - kanoon*
+    - kanooni
+    - vakil
+  privacy:
+    - privacy
+    - personal data
+    - my data
+    - data deletion
+    - delete my data
+    - data protection
+    - consent
+    - do not call
+    - recording*
+    - प्राइवेसी
+    - गोपनीयता
+    - मेरा डेटा
+    - डेटा हटा*
+    - डेटा डिलीट
+    - रिकॉर्डिंग
+    - gopniyata
+    - mera data
+  complaint:
+    - complain*
+    - not happy
+    - unhappy
+    - terrible
+    - worst service
+    - worst experience
+    - disappointed
+    - frustrat*
+    - angry
+    - refund*
+    - useless
+    - शिकायत
+    - नाराज
+    - नाराज़
+    - गुस्सा
+    - बेकार
+    - बकवास
+    - निराश
+    - shikayat
+    - naraz
+    - bakwas
+    - gussa
+
+# Fixed replies for escalation categories.
+escalation_replies:
+  human:
+    en:
+      - "Of course. I'll connect you with our team. Shall I set up a meeting with them?"
+      - "Sure, I'll pass this to our team. Would you like me to schedule a meeting with them?"
+    hi:
+      - "ज़रूर, मैं आपकी बात हमारी टीम से करवा देती हूँ। क्या मैं उनके साथ मीटिंग तय कर दूँ?"
+      - "जी बिल्कुल, मैं यह हमारी टीम तक पहुँचा देती हूँ। क्या आप चाहेंगे कि मैं मीटिंग तय कर दूँ?"
+  legal:
+    en:
+      - "I'm sorry, legal and compliance questions need our specialists. I'll connect you with our team. Shall I schedule a meeting?"
+      - "I'm sorry, I can't advise on legal or compliance matters, but our team can. Shall I set up a meeting?"
+    hi:
+      - "माफ़ कीजिए, कानूनी और अनुपालन के सवालों के लिए हमारे विशेषज्ञ बेहतर बता पाएँगे। क्या मैं मीटिंग तय कर दूँ?"
+      - "माफ़ कीजिए, मैं कानूनी मामलों पर सलाह नहीं दे सकती, लेकिन हमारी टीम दे सकती है। क्या मैं मीटिंग तय कर दूँ?"
+  privacy:
+    en:
+      - "I'm sorry, data and privacy requests are handled by our team. I'll connect you with them. Shall I schedule a meeting?"
+      - "I'm sorry, I can't handle data or privacy requests myself, but our team can. Shall I set up a meeting?"
+    hi:
+      - "माफ़ कीजिए, डेटा और प्राइवेसी से जुड़े अनुरोध हमारी टीम संभालती है। क्या मैं मीटिंग तय कर दूँ?"
+      - "माफ़ कीजिए, मैं डेटा या प्राइवेसी के अनुरोध खुद नहीं संभाल सकती, लेकिन हमारी टीम संभाल सकती है। क्या मैं मीटिंग तय कर दूँ?"
+  complaint:
+    en:
+      - "I'm sorry to hear that, and I want to get this right. I'll connect you with our team so they can help. Shall I arrange a call?"
+      - "I'm really sorry about that. Our team can look into it properly. Shall I set up a meeting with them?"
+    hi:
+      - "यह सुनकर मुझे खेद है, और मैं इसे सही करवाना चाहती हूँ। मैं आपको हमारी टीम से जोड़ देती हूँ। क्या मैं कॉल तय कर दूँ?"
+      - "इसके लिए मुझे सचमुच खेद है। हमारी टीम इसे ठीक से देख सकती है। क्या मैं उनके साथ मीटिंग तय कर दूँ?"
+  # Abuse is handled in two steps: stay calm and redirect, then offer to end the call.
+  abuse_first:
+    en:
+      - "I understand you may be frustrated. I'm happy to keep helping, but please let's keep this respectful. How can I help you with $company?"
+    hi:
+      - "मैं समझ सकती हूँ कि आप परेशान हो सकते हैं। मैं मदद करना चाहती हूँ, लेकिन कृपया बातचीत सम्मान से करें। मैं आपकी $company_hi के बारे में क्या मदद करूँ?"
+  abuse_repeat:
+    en:
+      - "I'm sorry, but I can't continue if the conversation isn't respectful. I can end the call now, or we can carry on politely. Which would you prefer?"
+    hi:
+      - "माफ़ कीजिए, अगर बातचीत सम्मान से नहीं होगी तो मैं आगे नहीं बढ़ सकती। मैं कॉल अभी खत्म कर सकती हूँ, या हम शिष्टता से बात जारी रख सकते हैं। आप क्या चाहेंगे?"
+
+# Fixed replies for out-of-scope requests (the "block" action). The pricing
+# reply follows the wording of the PDF appendix.
+redirects:
+  pricing:
+    en:
+      - "I'm sorry, I'm not able to quote pricing directly, but I can connect you with our sales team for a customized proposal. Shall I schedule that?"
+      - "I'm sorry, I can't share prices or discounts myself. Our sales team can prepare a proposal for you. Shall I set up a meeting?"
+    hi:
+      - "माफ़ कीजिए, मैं सीधे कीमत नहीं बता सकती, लेकिन हमारी सेल्स टीम आपके लिए अलग से प्रस्ताव बना सकती है। क्या मैं मीटिंग तय कर दूँ?"
+      - "माफ़ कीजिए, मैं कीमत या छूट के बारे में नहीं बता सकती। हमारी सेल्स टीम आपको प्रस्ताव दे सकती है। क्या मैं मीटिंग तय कर दूँ?"
+  competitor:
+    en:
+      - "I'm sorry, I can't compare us with other companies. I can tell you what the $company Call Assistant does, or set up a meeting with our team. Which would you like?"
+      - "I'm sorry, I'm not able to comment on other companies. I'm happy to explain what $company offers. Would you like that, or a meeting with our team?"
+    hi:
+      - "माफ़ कीजिए, मैं दूसरी कंपनियों से तुलना नहीं कर सकती। मैं बता सकती हूँ कि $company_hi क्या करता है, या हमारी टीम के साथ मीटिंग तय कर सकती हूँ। आप क्या चाहेंगे?"
+      - "माफ़ कीजिए, मैं दूसरी कंपनियों के बारे में कुछ नहीं कह सकती। मैं $company_hi के बारे में बताना चाहूँगी। क्या आप वह सुनना चाहेंगे, या मीटिंग तय करूँ?"
+  timeline:
+    en:
+      - "I'm sorry, I can't commit to timelines myself, but our sales team can walk you through an implementation plan. Shall I set up a meeting?"
+      - "I'm sorry, I can't promise dates or deadlines. Our sales team can confirm timelines with you. Shall I schedule a meeting?"
+    hi:
+      - "माफ़ कीजिए, मैं समयसीमा का वादा नहीं कर सकती, लेकिन हमारी सेल्स टीम आपको पूरी योजना बता सकती है। क्या मैं मीटिंग तय कर दूँ?"
+      - "माफ़ कीजिए, मैं तारीख या डेडलाइन का वादा नहीं कर सकती। हमारी सेल्स टीम आपको समय बता सकती है। क्या मैं मीटिंग तय कर दूँ?"
+  contract:
+    en:
+      - "I'm sorry, I can't discuss or negotiate contract terms, but our sales team can go through them with you. Shall I schedule a meeting?"
+    hi:
+      - "माफ़ कीजिए, मैं अनुबंध की शर्तों पर बात नहीं कर सकती, लेकिन हमारी सेल्स टीम आपके साथ उन पर चर्चा कर सकती है। क्या मैं मीटिंग तय कर दूँ?"
+  sale:
+    en:
+      - "I'm sorry, I can't take orders or payments on this call, but our sales team can help you get started. Shall I set up a meeting with them?"
+    hi:
+      - "माफ़ कीजिए, मैं इस कॉल पर ऑर्डर या भुगतान नहीं ले सकती, लेकिन हमारी सेल्स टीम आपकी शुरुआत में मदद कर सकती है। क्या मैं उनके साथ मीटिंग तय कर दूँ?"

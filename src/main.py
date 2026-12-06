@@ -38,6 +38,7 @@ from src.language import (  # noqa: E402
 )
 from src.presale_agent import PresaleAgent  # noqa: E402
 from src.scenario import Scenario, load_scenario  # noqa: E402
+from src.scope_guard import load_scope_guard  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO,
@@ -66,6 +67,10 @@ def prewarm(proc: JobProcess) -> None:
     proc.userdata["settings"] = settings
     proc.userdata["scenario"] = load_scenario(settings.scenario)
     proc.userdata["language"] = load_language_config()
+    company = proc.userdata["scenario"].config["company"]
+    proc.userdata["scope_guard"] = load_scope_guard(
+        company=company["name"], company_hi=company.get("name_hi", company["name"])
+    )
     proc.userdata["vad"] = silero.VAD.load()
     proc.userdata["llm"] = build_llm(settings)
 
@@ -121,6 +126,7 @@ async def entrypoint(ctx: JobContext) -> None:
         language_state=LanguageState(config=language),
         tts_language_codes=voice["language_codes"],
         endpointing_delays=delays,
+        scope_guard=ctx.proc.userdata["scope_guard"].fresh(),
     )
 
     @session.on("user_input_transcribed")
