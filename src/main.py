@@ -48,7 +48,9 @@ from livekit.plugins import (  # noqa: E402
     silero,
 )
 
-from config.settings import LOGS_DIR, Settings, load_settings  # noqa: E402
+from dotenv import load_dotenv  # noqa: E402
+
+from config.settings import LOGS_DIR, ROOT_DIR, Settings, load_settings  # noqa: E402
 from src.call_log import CallLog, build_analytics, new_call_id  # noqa: E402
 from src.language import (  # noqa: E402
     LanguageConfig,
@@ -336,5 +338,17 @@ async def entrypoint(ctx: JobContext) -> None:
     await session.say(scenario.greeting("en"), allow_interruptions=False)
 
 
+def load_environment(env_file: Path | None = None) -> None:
+    """Load ``.env`` into the process environment before the worker starts.
+
+    LiveKit reads ``LIVEKIT_URL``, ``LIVEKIT_API_KEY`` and ``LIVEKIT_API_SECRET``
+    from the environment as soon as ``dev`` or ``start`` runs, which is before
+    ``prewarm`` loads the settings. Values already set in the shell are kept.
+    Job processes inherit the environment, so this is done once, here.
+    """
+    load_dotenv(env_file or ROOT_DIR / ".env")
+
+
 if __name__ == "__main__":
+    load_environment()
     cli.run_app(server)
