@@ -57,6 +57,7 @@ from src.language import (  # noqa: E402
     make_replacer,
     script_language,
 )
+from src.meetings import MeetingStore, load_meeting_config  # noqa: E402
 from src.presale_agent import PresaleAgent  # noqa: E402
 from src.robustness import (  # noqa: E402
     NoSpeechWatcher,
@@ -125,6 +126,9 @@ def prewarm(proc: JobProcess) -> None:
     proc.userdata["language"] = load_language_config()
     proc.userdata["robustness"] = load_robustness_config()
     proc.userdata["topics"] = load_topic_tagger()
+    meeting_config = load_meeting_config()
+    proc.userdata["meeting_config"] = meeting_config
+    proc.userdata["meeting_store"] = MeetingStore(LOGS_DIR / meeting_config.file)
     company = proc.userdata["scenario"].config["company"]
     proc.userdata["scope_guard"] = load_scope_guard(
         company=company["name"], company_hi=company.get("name_hi", company["name"])
@@ -196,6 +200,8 @@ async def entrypoint(ctx: JobContext) -> None:
         robustness=robustness,
         topics=ctx.proc.userdata["topics"],
         call_log=call_log,
+        meeting_store=ctx.proc.userdata["meeting_store"],
+        meeting_config=ctx.proc.userdata["meeting_config"],
     )
 
     async def say_and_wait(text: str) -> None:

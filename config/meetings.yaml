@@ -1,0 +1,85 @@
+# Meeting scheduler settings and the fixed phrases spoken after a booking.
+# Hindi phrases use Devanagari only and feminine forms (the bot is Aisha).
+# The confirmation promises nothing but a follow-up: the sales team confirms
+# the slot (scope rule: no commitments on timelines).
+
+# File inside logs/ that receives one JSON line per saved meeting. It keeps the
+# caller's real phone number, so it is git-ignored like the rest of logs/.
+file: meetings.jsonl
+
+# A phone number is optional. If given, it must have this many digits.
+phone:
+  min_digits: 7
+  max_digits: 15
+
+# Longest accepted name, day or time text (characters).
+max_field_chars: 80
+
+# The tool saves only if the caller's latest turn is a "yes" (a word from `accept`
+# and none from `reject`). The model once saved in the same reply in which it read
+# the details back, so the prompt alone is not enough. Whole words, any case;
+# quote every entry (an unquoted yes or no is read as a boolean by YAML).
+confirmation:
+  accept:
+    - "yes"
+    - "yeah"
+    - "yep"
+    - "yup"
+    - "correct"
+    - "right"
+    - "sure"
+    - "ok"
+    - "okay"
+    - "confirmed"
+    - "go ahead"
+    - "sounds good"
+    - "that is right"
+    - "thats right"
+    - "haan"
+    - "han"
+    - "ji"
+    - "theek hai"
+    - "thik hai"
+    - "sahi"
+    - "bilkul"
+    - "हाँ"
+    - "हां"
+    - "जी"
+    - "ठीक है"
+    - "सही"
+    - "बिल्कुल"
+    - "पक्का"
+  reject:
+    - "no"
+    - "nope"
+    - "wrong"
+    - "incorrect"
+    - "not"
+    - "change"
+    - "nahi"
+    - "nahin"
+    - "galat"
+    - "नहीं"
+    - "ग़लत"
+    - "गलत"
+    - "बदल"
+
+# Placeholders: $name, $day, $time.
+phrases:
+  confirmed:
+    en:
+      - "Thank you, $name. I've noted $day, $time. Our sales team will contact you to confirm the meeting."
+      - "All set, $name. I've noted $day, $time, and our sales team will get in touch to confirm it."
+    hi:
+      - "धन्यवाद, $name। मैंने $day, $time नोट कर लिया है। हमारी सेल्स टीम मीटिंग की पुष्टि के लिए आपसे संपर्क करेगी।"
+      - "ठीक है, $name। मैंने $day, $time नोट कर लिया है, और हमारी सेल्स टीम पुष्टि के लिए आपसे संपर्क करेगी।"
+  updated:
+    en:
+      - "Done, $name. I've updated it to $day, $time. Our sales team will contact you to confirm."
+    hi:
+      - "हो गया, $name। मैंने इसे $day, $time कर दिया है। हमारी सेल्स टीम पुष्टि के लिए आपसे संपर्क करेगी।"
+  save_failed:
+    en:
+      - "I'm sorry, I couldn't save that just now. Our sales team will reach out to you instead."
+    hi:
+      - "माफ़ कीजिए, मैं अभी इसे सेव नहीं कर पाई। हमारी सेल्स टीम खुद आपसे संपर्क करेगी।"
