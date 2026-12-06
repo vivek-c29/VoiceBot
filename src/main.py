@@ -58,7 +58,7 @@ from src.language import (  # noqa: E402
     script_language,
 )
 from src.meetings import MeetingStore, load_meeting_config  # noqa: E402
-from src.post_call import load_post_call_config, run_lead  # noqa: E402
+from src.post_call import load_post_call_config, run_post_call  # noqa: E402
 from src.presale_agent import PresaleAgent  # noqa: E402
 from src.robustness import (  # noqa: E402
     NoSpeechWatcher,
@@ -294,11 +294,17 @@ async def entrypoint(ctx: JobContext) -> None:
 
     async def write_analytics() -> None:
         await watcher.aclose()
-        # One short LLM call; run_lead never raises, so the analytics are always written.
-        lead = await run_lead(
-            ctx.proc.userdata["llm"], call_log.turns, ctx.proc.userdata["post_call"]
+        # One short LLM call for the lead details and the summary. run_post_call
+        # never raises and has its own timeout, so the analytics are always written.
+        extracted = await run_post_call(
+            ctx.proc.userdata["llm"],
+            call_log.turns,
+            call_log.events,
+            ctx.proc.userdata["post_call"],
         )
+        lead, summary = extracted["lead"], extracted["summary"]
         call_log.event("lead_extracted", **lead)
+        call_log.event("call_summary", **summary)
         analytics = build_analytics(
             call_log,
             ended_at=time.time(),
@@ -307,6 +313,7 @@ async def entrypoint(ctx: JobContext) -> None:
             language_switches=list(language_state.switches),
             scope_counts=dict(scope_guard.counts),
             lead=lead,
+            summary=summary,
         )
         await call_log.aclose(analytics)
 

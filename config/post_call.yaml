@@ -1,9 +1,13 @@
-# End-of-call extraction (lead qualification now, call summary in 2.3).
-# One LLM call at shutdown, through the same Groq -> Gemini setup as the call.
+# End-of-call extraction: lead qualification (2.2) and call summary (2.3).
+# One LLM call at shutdown answers both, through the same Groq -> Gemini setup as the call.
 # It must never block shutdown or break it: on any failure the analytics are
-# written without the extra section.
+# written without the lead and summary sections' content. The outcome (meeting
+# booked, escalated, info only) never depends on the LLM: it is decided from the
+# call's events.
 
 # Longest wait for the whole step (seconds), fallback provider included.
+# LiveKit ends the job process 10 s after shutdown starts (shutdown_process_timeout),
+# so keep this well below 10 or the analytics could be lost.
 timeout_s: 6
 
 # Token budget (Groq allows 8000 per minute): the transcript sent to the model
@@ -14,6 +18,14 @@ bot_turn_chars: 120
 
 # A value longer than this is cut.
 max_value_chars: 80
+
+# Call summary: the model writes this many short lines (3 to 5 per the spec). A
+# shorter answer is kept as it is (a very short call may not need more); a
+# longer one is cut to max_lines. A line longer than max_line_chars is cut.
+summary:
+  min_lines: 3
+  max_lines: 5
+  max_line_chars: 160
 
 # Lead qualification (PROJECT_SPEC section 4: company size, industry, current
 # solution, call volume). key: what the model should look for. Add a field here

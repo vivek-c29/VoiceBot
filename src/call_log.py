@@ -244,6 +244,26 @@ def _summary(values: list[float]) -> dict[str, Any]:
     }
 
 
+OUTCOME_MEETING = "meeting_booked"
+OUTCOME_ESCALATED = "escalated"
+OUTCOME_INFO = "info_only"
+
+
+def decide_outcome(events: list[dict[str, Any]]) -> str:
+    """How the call ended, from the call's events (never from the LLM).
+
+    ``meeting_booked`` if a meeting was saved, else ``escalated`` if the scope
+    guard escalated (a human, legal, privacy, complaint or abuse), else
+    ``info_only``. A booked meeting wins over an earlier escalation.
+    """
+    kinds = [(e.get("event"), e.get("action")) for e in events]
+    if any(kind == "meeting_booked" for kind, _ in kinds):
+        return OUTCOME_MEETING
+    if any(kind == "scope_hit" and action == "escalate" for kind, action in kinds):
+        return OUTCOME_ESCALATED
+    return OUTCOME_INFO
+
+
 def _meeting_section(booked: list[dict[str, Any]], failed: int) -> dict[str, Any]:
     """Meeting summary for the analytics. Never contains the phone number."""
     if not booked:
@@ -271,6 +291,7 @@ def build_analytics(
     language_switches: list[tuple[str, str, str]],
     scope_counts: dict[str, int],
     lead: dict[str, Any] | None = None,
+    summary: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Summarise one call: duration, turns, languages, topics, scope, latency."""
     users = [t for t in log.turns if t["role"] == "user"]
@@ -332,6 +353,8 @@ def build_analytics(
             "total_blocked": sum(scope["block"].values()),
             "total_escalations": sum(scope["escalate"].values()),
         },
+        "outcome": decide_outcome(log.events),
+        "summary": summary if summary is not None else {"status": "not_run", "lines": None},
         "lead": lead if lead is not None else {"status": "not_run"},
         "meeting": _meeting_section(meetings, events.get("meeting_failed", 0)),
         "robustness": {
