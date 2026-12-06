@@ -17,7 +17,7 @@ from src.post_call import (
     load_post_call_config,
     parse_fields,
     render_prompt,
-    run_lead,
+    run_post_call,
 )
 
 CONFIG = load_post_call_config()
@@ -59,6 +59,11 @@ class FakeLLM:
     def chat(self, *, chat_ctx: Any, **_: Any) -> FakeStream:
         self.calls.append(chat_ctx.messages()[0].text_content or "")
         return FakeStream(self)
+
+
+async def run_lead(llm_obj: Any, turn_list: list[dict[str, Any]], config: Any) -> dict[str, Any]:
+    """The lead section of the one post-call LLM call (2.3 added the summary to it)."""
+    return (await run_post_call(llm_obj, turn_list, [], config))["lead"]
 
 
 def turns(*pairs: tuple[str, str]) -> list[dict[str, Any]]:
@@ -104,7 +109,7 @@ def test_prompt_lists_fields_example_and_transcript() -> None:
     for name in FIELDS:
         assert name in text
     assert "Caller: hi" in text and '"industry": null' in text and "$" not in text
-    assert "null" in text and "Never guess" in text
+    assert "null" in text and "Never guess" in text and '"summary"' in text
 
 
 # -- transcript --------------------------------------------------------------------
@@ -269,4 +274,4 @@ async def test_analytics_still_written_when_the_llm_fails(tmp_path: Path) -> Non
 
 def test_main_wires_the_lead_step() -> None:
     text = Path("src/main.py").read_text(encoding="utf-8")
-    assert "run_lead(" in text and "lead=lead" in text and "lead_extracted" in text
+    assert "run_post_call(" in text and "lead=lead" in text and "lead_extracted" in text
