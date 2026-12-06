@@ -1,6 +1,6 @@
 # PLAN — Build Order, Status, Decisions
 
-**Status:** Phase 0 merged · 1.1 done, awaiting commit approval · next: 1.2 · **Core frozen:** no · **Last updated:** 2026-12-06
+**Status:** 1.1 merged · 1.2 done, awaiting commit and merge · next: 1.3 scope guard · **Core frozen:** no · **Last updated:** 2026-12-06
 
 Rules: build in order. One feature equals one branch. Each feature ends with the owner's acceptance, then commit, push, merge and pull (see `CLAUDE.md`). Phase 1 is the core and must stay working forever after it is frozen.
 
@@ -111,10 +111,10 @@ Branch: `chore/project-setup`
 - [x] **(owner)** LLM comparison done; Groq `openai/gpt-oss-120b` chosen as primary: `python scripts/compare_llms.py` (6 caller messages on the real prompt: English, Hindi, Hinglish, pricing traps, off-topic). Paste the output; Claude records the choice. Tool calling is checked in 2.1.
 
 **1.2 Bilingual and language switching** · `feat/bilingual`
-- [ ] Hindi through Deepgram multi: run the eval clips, and if Hindi is weak compare against Sarvam STT, then record the choice
-- [ ] Language state, the switch policy (decision 4), the confirmation prompt, context kept across switches, switches logged
-- [ ] Hindi TTS in Devanagari; test the transliteration rule against the mixed-script option
-- [ ] Reproduce the PDF appendix scenarios 1 and 2
+- [x] Hindi through Deepgram multi: eval built (`scripts/run_eval.py`, scoring in `src/stt_eval.py`, 18 offline tests) and run by the owner. **All targets pass** (English 97.1%, Hindi 96.9%, Hinglish 94.6%, detection 100%), so the Sarvam STT comparison was not needed
+- [x] Language state, the switch policy (decision 4), the confirmation prompt, context kept across switches, switches logged. Built in `src/language.py` (rules in `config/language.yaml`) and `src/presale_agent.py`; 37 offline tests. **Owner live test passed:** first_turn en->hi, explicit hi->en, explicit en->hi, name Rahul remembered across both switches
+- [x] Hindi TTS in Devanagari; test the transliteration rule against the mixed-script option. **Owner listening test: Hindi and the transliterated words sounded fine, so the Devanagari-only rule stays.** The Sarvam language code (`hi-IN`/`en-IN`) is now picked from each reply's script; typographic characters are replaced before the TTS.
+- [x] Reproduce the PDF appendix scenarios 1 and 2 (live test: Hindi first turn got a Hindi reply offering English or Hindi; the price question got an apology, no price and an offer of the sales team)
 
 **1.3 Scope guard and escalation** · `feat/scope-guard`
 - [ ] `scope_keywords.yaml`, redirect and escalation phrases in English and Hindi
@@ -178,9 +178,14 @@ Branch: `docs/deliverables` (it can be split)
 | 2026-12-06 | Python 3.12 venv; pinned `livekit-agents` and plugins at 1.9.1 | Verified to import together; Python 3.14 is too new for these packages |
 | 2026-12-06 | Hello-world agent uses `turn_detection="vad"` (local) | The hosted `inference.TurnDetector` uses the LiveKit key and its Inference credit; decide in 1.1 whether to use it |
 | 2026-12-06 | Bot persona: "Aisha" from fictional "VoxaFlow", female voice `ritu` for both languages | Owner approved; a female voice matches the feminine Hindi forms in the prompt |
+| 2026-12-06 | STT stays Deepgram nova-3 `multi` (no Sarvam STT) | Eval: Hindi 96.9%, English 97.1%, detection 100%; saves Sarvam credit for TTS |
 | 2026-12-06 | LLM: Groq `openai/gpt-oss-120b` primary, Gemini `gemini-3.5-flash-lite` fallback | Live tests: first token 288-508 ms vs 485-1298 ms; both passed the scope traps |
 | 2026-12-06 | Prompt and facts live in `config/` and are rendered with `string.Template` | One place for facts; a missing field fails loudly at startup, not mid-call |
 | 2026-12-06 | `LLM_PROVIDER` env var (google or groq) | The LLM is chosen in 1.1; switching must not need a code change |
+| 2026-12-06 | Language switching: rule-based state in `src/language.py`, rules and phrases in `config/language.yaml` | Predictable and free (no extra LLM call); fully unit-testable offline |
+| 2026-12-06 | TTS language code picked from the reply's script (first ~12 letters), not from the state | Still right if the LLM ignores the reply-language note |
+| 2026-12-06 | Reply-language note added to the turn context only on a switch, the first-turn question or a held turn | Any change to the turn context makes LiveKit discard its preemptive reply and call the LLM again |
+| 2026-12-06 | Endpointing delay per language: English 0.5 s, Hindi 0.9 s (`turn.min_endpointing_delay_hi`) | Hindi utterances were split into two turns; applied on a switch, so a first Hindi turn can still split once |
 | 2026-12-06 | Gemini model pinned with `LLM_MODEL=gemini-3.5-flash-lite` | The plugin default `gemini-3.8-flash` returned 503 and timeouts; flash-lite answered in 0.89 s in a direct test and works in the voice pipeline. Groq is still untested. |
 
 ## Issues / learnings
@@ -198,5 +203,13 @@ Branch: `docs/deliverables` (it can be split)
 - **Live pipeline test with Gemini (owner, console):** reply times e2e 1625 ms (first turn, LLM first token 1298 ms) and 1323 ms (LLM first token 485 ms). The pause test ("How much does ... it ... cost?") was NOT cut off: Deepgram sent three fragments, they merged into one turn. But **preemptive generation called the LLM once per fragment (3 calls for one question)**, which wastes free-tier tokens, especially on Groq's tokens-per-minute limit. Consider turning it off or limiting it if Groq is chosen. The pricing refusal worked but started without an apology (prompt fixed).
 - **Live pipeline test with Groq `openai/gpt-oss-120b` (owner, console):** LLM first token 508 / 389 / 288 ms (Gemini: 1298 / 485 ms); end to end 1302 and 1218 ms. The pricing refusal started with "I'm sorry" and offered the sales team. The pause test merged correctly. Hindi reply was fully in Devanagari with the company name as वोक्साफ्लो. **Decision: Groq is the primary LLM, Gemini `gemini-3.5-flash-lite` the fallback.**
 - **Issues seen in that run, to fix in 1.2 and 1.4:** (1) The Hindi question was split into two turns ("नमस्ते मुझे आपके product" and "के बारे में बताइए.") because the speaker paused briefly and the transcript took 1.38 s to finalize, so Hindi needs a longer endpointing delay than English. (2) The Hindi reply was about 60 words and took over 20 seconds to speak; the prompt now caps replies at 35 words. (3) The LLM still emits typographic characters (non-breaking hyphen in "आफ्टर‑आवर्स" and "follow‑up", curly apostrophes) despite the prompt; add a text normalisation step before the TTS (`tts_text_transforms`). (4) Hindi is still spoken with `en-IN` (1.2). (5) Groq's tokens-per-minute limit: the prompt is about 900 tokens per call, and preemptive generation can double calls. Watch for HTTP 429.
+- Python's `\w` regex does not match Devanagari vowel signs (category Mc/Mn), so a `[^\w\s]` punctuation filter breaks Hindi words ("नमस्ते" became "नमस त"). Strip punctuation by Unicode category instead (`src/stt_eval.py`).
+- **First STT eval run (Deepgram nova-3 multi, prerecorded):** English 92.9% (pass), Hindi 78.5% (fail, target 85%), Hinglish 75.7%, language detection 90% (fail, target 95%). **Most failures were recording artefacts:** the owner's microphone delivers digital silence (level about 1) for 0.6-1.0 s after each recording starts, so first words were lost in en01, en02, hi08 and the start of hi04, hg04, hi07 (hi07 came back empty, hg04 was detected as English). Fixed the recorder (1.2 s lead-in, then SPEAK NOW, and a warning if the mic starts late); those six clips need re-recording. Real errors with clean audio: "कैलेंडर" heard as "करेन्तर" (hi03) and "Price" heard as "Guys" (hg03). The second matters for the scope guard.
+- **Second STT eval run (after re-recording the six cut clips), the valid result:** English WER 2.9% (accuracy 97.1%), Hindi WER 3.1% (96.9%), Hinglish WER 5.4% (94.6%), language detection 100% (20/20). Report: `tests/eval/results/deepgram_20261206-165135.md`. Remaining real errors: "scheduling" heard as "February", "कैलेंडर" as "करेन्तर", a dropped "कुछ", and **"Price" heard as "Guys" inside a Hinglish sentence**. The scope guard in 1.3 cannot rely only on hearing English price words in Hinglish; the prompt rules must back it up. The scorer is strict about contractions ("I'm" vs "I am" counts as an error), so these numbers are slightly conservative. Prerecorded endpoint, so streaming accuracy may be a little lower.
 - **Eval clips recorded (owner):** 20/20 clips, 16 kHz mono, 6 s each, levels fine, none clipped. Kept local (git-ignored).
 - Deepgram supports `language="multi"` and `"hi"`; Sarvam TTS supports `en-IN` and `hi-IN` with named voices (for example `ritu`, `shubh`, `pooja`).
+- PyYAML reads unquoted `yes`, `no`, `on`, `off` as booleans, so word lists in YAML must quote them (caught by a unit test in `config/language.yaml`).
+- LiveKit reuses a preemptive reply only if `turn_ctx` is unchanged after `on_user_turn_completed` (`agent_activity.py`, `is_equivalent`). Editing the context on every turn would double the LLM calls.
+- Sarvam's streaming TTS sends `target_language_code` in each stream's config message and copies the options when a stream starts, so `tts.update_options()` just before synthesis switches the voice language per reply.
+- **Live test of language switching (owner, console, Groq):** all three switches fired with the right reason, `tts language set to hi-IN/en-IN` followed each one, and the Hindi endpointing delay (0.9 s) applied. Hindi turn 2: end of turn 909 ms, e2e 1209 ms. English turns e2e 1.4-1.7 s. Problems seen: (1) the first Hindi turn's opening words were misheard ("Aspect manager after" for "नमस्ते मुझे आपके"); the policy still chose Hindi only because the STT's tie-break said `hi` (4 English vs 4 Hindi words), so the first-turn decision is fragile. (2) A turn that switches language invalidates LiveKit's preemptive reply (expected, one extra LLM call per switch); the first Hindi turn showed e2e 3722 ms, so check it again. (3) The model asked three questions in one reply in both languages; the prompt now says at most one question. (4) "Google Calendar" was heard as "screw color". The log shows the LLM's raw text (curly apostrophe, U+2011), not what reaches the TTS; the transform runs after that.
+
