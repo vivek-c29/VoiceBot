@@ -26,7 +26,7 @@ REQUIRED_KEYS = (
 LLM_KEYS = {"google": "GOOGLE_API_KEY", "groq": "GROQ_API_KEY"}
 # Model used when a provider is the fallback (``LLM_FALLBACK_MODEL`` overrides it).
 FALLBACK_MODELS = {"google": "gemini-3.5-flash-lite", "groq": "openai/gpt-oss-120b"}
-VALID_SCENARIOS = ("presale", "sales", "marketing")
+VALID_SCENARIOS = ("presale",)
 
 
 class SettingsError(ValueError):

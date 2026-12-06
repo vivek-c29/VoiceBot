@@ -12,6 +12,7 @@ venv/
 .ruff_cache/
 
 # Runtime output
+KMS/
 logs/*
 !logs/.gitkeep
 recordings/

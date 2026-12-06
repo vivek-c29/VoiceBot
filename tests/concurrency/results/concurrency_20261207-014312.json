@@ -1,0 +1,19 @@
+{
+  "run_at": "2026-12-06T20:13:12+00:00",
+  "calls_analysed": 3,
+  "calls": [
+    "20261207-013926_console-46b8e027_1cc0",
+    "20261207-013935_console-6d8f7f48_504a",
+    "20261207-013937_console-81875c35_deaa"
+  ],
+  "max_simultaneous_sessions": 3,
+  "replies_with_latency": 2,
+  "slowest_end_to_end_ms": 2385,
+  "slowest_tts_first_byte_ms": 221,
+  "provider_error_events": 0,
+  "tts_failure_events": 0,
+  "memory_before_mb": "not measured",
+  "memory_after_mb": "not measured",
+  "owner_note": "Earlier run: 3 Playground tabs started a few seconds apart, all greeted independently. The tabs shared one microphone, so the same speech reached all three. Two heard a Hindi question and answered in Hindi; one heard nothing. Memory not measured. Superseded by the later run.",
+  "mode": "Agents Playground, 3 sessions on one dev worker, shared microphone (earlier run)"
+}

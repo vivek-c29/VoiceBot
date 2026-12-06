@@ -29,3 +29,22 @@ def test_noise_cancellation_modes() -> None:
     assert main.build_noise_cancellation("off") is None
     assert main.build_noise_cancellation("nc") is not None
     assert main.build_noise_cancellation("bvc") is not None
+
+
+def test_load_environment_reads_livekit_settings_from_dotenv(tmp_path, monkeypatch) -> None:
+    """`dev` mode needs LIVEKIT_URL in the environment before our settings loader runs."""
+    from src.main import load_environment
+
+    env_file = tmp_path / ".env"
+    env_file.write_text("LIVEKIT_URL=wss://example.invalid\nLIVEKIT_API_KEY=k\n", encoding="utf-8")
+    monkeypatch.delenv("LIVEKIT_URL", raising=False)
+    monkeypatch.setenv("LIVEKIT_API_KEY", "from-shell")  # a value set in the shell wins
+    import os
+
+    try:
+        load_environment(env_file)
+        assert os.environ["LIVEKIT_URL"] == "wss://example.invalid"
+        assert os.environ["LIVEKIT_API_KEY"] == "from-shell"
+    finally:
+        # load_dotenv wrote to os.environ outside monkeypatch: remove it so no other test sees it
+        os.environ.pop("LIVEKIT_URL", None)
