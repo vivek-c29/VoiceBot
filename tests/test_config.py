@@ -56,3 +56,34 @@ def test_load_settings_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path) -> No
     settings = load_settings(env_file=tmp_path / "missing.env")
     assert settings.scenario == "presale"
     assert settings.llm_provider == "google"
+
+
+def _set_env(monkeypatch: pytest.MonkeyPatch, **extra: str) -> None:
+    for key in ("GROQ_API_KEY", "GOOGLE_API_KEY", "LLM_FALLBACK", "LLM_FALLBACK_MODEL", "LLM_MODEL"):
+        monkeypatch.delenv(key, raising=False)
+    for key, value in {**FULL_ENV, **extra}.items():
+        monkeypatch.setenv(key, value)
+
+
+def test_fallback_llm_is_the_other_provider_when_its_key_is_set(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    _set_env(monkeypatch, LLM_PROVIDER="groq", GROQ_API_KEY="q")
+    settings = load_settings(env_file=tmp_path / "missing.env")
+    assert settings.llm_fallback_provider == "google"
+    assert settings.llm_fallback_model == "gemini-3.5-flash-lite"
+
+
+def test_no_fallback_without_the_other_key(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    _set_env(monkeypatch)  # google only
+    settings = load_settings(env_file=tmp_path / "missing.env")
+    assert settings.llm_fallback_provider is None
+
+
+def test_fallback_can_be_disabled_or_given_a_model(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    _set_env(monkeypatch, LLM_PROVIDER="groq", GROQ_API_KEY="q", LLM_FALLBACK_MODEL="m")
+    assert load_settings(env_file=tmp_path / "x.env").llm_fallback_model == "m"
+    monkeypatch.setenv("LLM_FALLBACK", "off")
+    assert load_settings(env_file=tmp_path / "x.env").llm_fallback_provider is None

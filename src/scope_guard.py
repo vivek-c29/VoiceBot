@@ -32,7 +32,7 @@ from src.language import normalize
 # Order matters: the first escalation category that matches wins.
 ESCALATION_ORDER = ("abuse", "human", "legal", "privacy", "complaint")
 # Order matters: the first scope category with a block match wins.
-SCOPE_ORDER = ("pricing", "sale", "contract", "competitor", "timeline")
+SCOPE_ORDER = ("pricing", "sale", "contract", "competitor", "timeline", "injection")
 LANGUAGES = ("en", "hi")
 # A money word can be this many words away from an ambiguous word and still count.
 CONTEXT_WINDOW = 6
@@ -141,7 +141,8 @@ class ScopeGuard:
     def check(self, text: str) -> Verdict:
         """Classify one caller turn. Updates the abuse counter and hit counts."""
         tokens = normalize(text).split()
-        if not tokens:
+        raw_symbols = [s for s in self.currency_symbols if s in text]
+        if not tokens and not raw_symbols:
             return NONE
 
         for name in ESCALATION_ORDER:
@@ -160,7 +161,6 @@ class ScopeGuard:
         matches: list[str] = []
         steered: list[str] = []
         notes: list[str] = []
-        raw_symbols = [s for s in self.currency_symbols if s in text]
         for name in SCOPE_ORDER:
             cat = self.categories[name]
             block_hits = find_matches(cat.block, tokens)
