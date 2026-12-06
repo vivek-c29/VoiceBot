@@ -244,6 +244,24 @@ def _summary(values: list[float]) -> dict[str, Any]:
     }
 
 
+def _meeting_section(booked: list[dict[str, Any]], failed: int) -> dict[str, Any]:
+    """Meeting summary for the analytics. Never contains the phone number."""
+    if not booked:
+        return {"booked": False, "failed_saves": failed}
+    last = booked[-1]
+    return {
+        "booked": True,
+        "meeting_id": last.get("meeting_id"),
+        "language": last.get("language"),
+        "preferred_day": last.get("day"),
+        "preferred_time": last.get("time"),
+        "has_phone": bool(last.get("phone")),
+        "saves": len(booked),
+        "corrections": sum(1 for e in booked if e.get("updates")),
+        "failed_saves": failed,
+    }
+
+
 def build_analytics(
     log: CallLog,
     *,
@@ -288,6 +306,7 @@ def build_analytics(
     if e2e:
         e2e_summary["share_under_3s"] = round(sum(v < E2E_PASS_S for v in e2e) / len(e2e), 2)
 
+    meetings = [e for e in log.events if e["event"] == "meeting_booked"]
     return {
         "call_id": log.call_id,
         "scenario": log.scenario,
@@ -312,6 +331,7 @@ def build_analytics(
             "total_blocked": sum(scope["block"].values()),
             "total_escalations": sum(scope["escalate"].values()),
         },
+        "meeting": _meeting_section(meetings, events.get("meeting_failed", 0)),
         "robustness": {
             "no_speech_reprompts": events.get("no_speech_reprompt", 0),
             "no_speech_hangups": events.get("no_speech_hangup", 0),

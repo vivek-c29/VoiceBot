@@ -8,6 +8,8 @@
 - Before both, a short turn with very low STT confidence gets a fixed
   "please say that again" (``config/robustness.yaml``).
 - Every caller turn is tagged with a topic and written to the call log.
+- ``schedule_meeting`` is the LLM tool that saves a confirmed meeting to
+  ``logs/meetings.jsonl`` (``src/meetings.py``) and speaks a fixed confirmation.
 - ``tts_node`` reads the start of each reply and sets the Sarvam language code
   ("hi-IN" or "en-IN") from its script before synthesis starts.
 """
@@ -18,16 +20,24 @@ import logging
 from collections.abc import AsyncIterable
 
 from livekit import rtc
-from livekit.agents import Agent, ModelSettings, StopResponse, llm
+from livekit.agents import Agent, ModelSettings, StopResponse, function_tool, llm
 
 from src.call_log import CallLog
 from src.language import LanguageState, peek_language
+from src.meetings import (
+    Meeting,
+    MeetingConfig,
+    MeetingError,
+    MeetingStore,
+    clean_meeting,
+)
 from src.robustness import RobustnessConfig, is_unclear
 from src.scope_guard import ScopeGuard, Verdict
 from src.topics import UNCLASSIFIED, TopicTagger
 
 logger = logging.getLogger("voicebot.language")
 scope_logger = logging.getLogger("voicebot.scope")
+meeting_logger = logging.getLogger("voicebot.meetings")
 
 
 class PresaleAgent(Agent):
@@ -44,6 +54,8 @@ class PresaleAgent(Agent):
         robustness: RobustnessConfig | None = None,
         topics: TopicTagger | None = None,
         call_log: CallLog | None = None,
+        meeting_store: MeetingStore | None = None,
+        meeting_config: MeetingConfig | None = None,
     ) -> None:
         super().__init__(instructions=instructions)
         self.language_state = language_state
@@ -53,8 +65,12 @@ class PresaleAgent(Agent):
         self.robustness = robustness
         self.topics = topics
         self.call_log = call_log
+        self.meeting_store = meeting_store
+        self.meeting_config = meeting_config
+        self._last_meeting: tuple[str, Meeting] | None = None  # (meeting id, details)
         self._tts_language: str | None = None
         self.last_stt_language: str | None = None
+        self.last_user_text = ""  # the caller's latest turn (the meeting tool needs a "yes")
 
     async def on_user_turn_completed(
         self, turn_ctx: llm.ChatContext, new_message: llm.ChatMessage
@@ -65,6 +81,7 @@ class PresaleAgent(Agent):
         confidence = new_message.transcript_confidence
         if not text.strip():
             return
+        self.last_user_text = text
 
         # Unclear audio is checked first, so noise cannot switch the language.
         if self.robustness is not None and is_unclear(text, confidence, self.robustness):
@@ -125,6 +142,92 @@ class PresaleAgent(Agent):
             notes.extend(verdict.notes)
         for note in notes:
             turn_ctx.add_message(role="system", content=note)
+
+    @function_tool
+    async def schedule_meeting(
+        self,
+        name: str,
+        preferred_day: str,
+        preferred_time: str,
+        phone: str | None = None,
+    ) -> str | None:
+        """Save a follow-up meeting with the sales team.
+
+        Call this only after reading the details back and the caller said yes.
+        Call it again only if the caller corrects a detail afterwards.
+
+        Args:
+            name: The caller's name.
+            preferred_day: The preferred day, as the caller said it.
+            preferred_time: The preferred time, as the caller said it.
+            phone: The caller's phone number, or null if they gave none.
+        """
+        store, config = self.meeting_store, self.meeting_config
+        if store is None or config is None:
+            return "Meeting booking is not available. Say the sales team will contact them."
+        language = self.language_state.current
+        try:
+            meeting = clean_meeting(
+                config, name=name, day=preferred_day, time_text=preferred_time, phone=phone
+            )
+        except MeetingError as exc:
+            return str(exc)  # the model asks the caller again
+
+        if not config.is_confirmation(self.last_user_text):
+            # The model saved in the same reply as the read-back, or before a yes.
+            self._log_event("meeting_unconfirmed")
+            meeting_logger.info("meeting not saved: the caller has not said yes yet")
+            return (
+                "Not saved: the caller has not confirmed yet. Read the details back "
+                "in one short sentence, ask if they are correct, and call this tool "
+                "only in your reply to their yes."
+            )
+        previous = self._last_meeting
+        if previous is not None and previous[1] == meeting:
+            return "These details are already saved. Do not save them again."
+        try:
+            record = await store.save(
+                meeting,
+                call_id=self.call_log.call_id if self.call_log else "unknown",
+                language=language,
+                updates=previous[0] if previous else None,
+            )
+        except OSError:
+            meeting_logger.exception("could not save the meeting")
+            self._log_event("meeting_failed")
+            self._say_fixed(config.phrase("save_failed", language))
+            return None
+
+        self._last_meeting = (record["meeting_id"], meeting)
+        # General logs get the masked number only; the real one is in meetings.jsonl.
+        meeting_logger.info(
+            "meeting saved id=%s day=%s time=%s phone=%s language=%s updates=%s",
+            record["meeting_id"], meeting.day, meeting.time, meeting.masked_phone,
+            language, record["updates"],
+        )
+        self._log_event(
+            "meeting_booked", meeting_id=record["meeting_id"], language=language,
+            day=meeting.day, time=meeting.time, phone=meeting.masked_phone,
+            updates=record["updates"],
+        )
+        key = "updated" if previous else "confirmed"
+        self._say_fixed(
+            config.phrase(key, language, name=meeting.name, day=meeting.day, time=meeting.time)
+        )
+        # Returning None tells LiveKit that no reply is needed, so the LLM is not
+        # called a second time and the fixed confirmation is the only reply.
+        return None
+
+    def _say_fixed(self, text: str) -> None:
+        """Queue a fixed reply from inside a tool call.
+
+        Not awaited on purpose: the current speech is waiting for this tool, and
+        LiveKit plays speech one at a time, so awaiting here would never finish.
+        """
+        try:
+            self.session.say(text)
+        except Exception:
+            logger.exception("could not speak the meeting confirmation")
 
     def _log_user(
         self, message: llm.ChatMessage, text: str, topic: str, *,
