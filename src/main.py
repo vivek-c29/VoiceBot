@@ -58,6 +58,7 @@ from src.language import (  # noqa: E402
     script_language,
 )
 from src.meetings import MeetingStore, load_meeting_config  # noqa: E402
+from src.post_call import load_post_call_config, run_lead  # noqa: E402
 from src.presale_agent import PresaleAgent  # noqa: E402
 from src.robustness import (  # noqa: E402
     NoSpeechWatcher,
@@ -126,6 +127,7 @@ def prewarm(proc: JobProcess) -> None:
     proc.userdata["language"] = load_language_config()
     proc.userdata["robustness"] = load_robustness_config()
     proc.userdata["topics"] = load_topic_tagger()
+    proc.userdata["post_call"] = load_post_call_config()
     meeting_config = load_meeting_config()
     proc.userdata["meeting_config"] = meeting_config
     proc.userdata["meeting_store"] = MeetingStore(LOGS_DIR / meeting_config.file)
@@ -292,6 +294,11 @@ async def entrypoint(ctx: JobContext) -> None:
 
     async def write_analytics() -> None:
         await watcher.aclose()
+        # One short LLM call; run_lead never raises, so the analytics are always written.
+        lead = await run_lead(
+            ctx.proc.userdata["llm"], call_log.turns, ctx.proc.userdata["post_call"]
+        )
+        call_log.event("lead_extracted", **lead)
         analytics = build_analytics(
             call_log,
             ended_at=time.time(),
@@ -299,6 +306,7 @@ async def entrypoint(ctx: JobContext) -> None:
             end_language=language_state.current,
             language_switches=list(language_state.switches),
             scope_counts=dict(scope_guard.counts),
+            lead=lead,
         )
         await call_log.aclose(analytics)
 

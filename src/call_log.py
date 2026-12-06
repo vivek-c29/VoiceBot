@@ -270,6 +270,7 @@ def build_analytics(
     end_language: str,
     language_switches: list[tuple[str, str, str]],
     scope_counts: dict[str, int],
+    lead: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Summarise one call: duration, turns, languages, topics, scope, latency."""
     users = [t for t in log.turns if t["role"] == "user"]
@@ -331,6 +332,7 @@ def build_analytics(
             "total_blocked": sum(scope["block"].values()),
             "total_escalations": sum(scope["escalate"].values()),
         },
+        "lead": lead if lead is not None else {"status": "not_run"},
         "meeting": _meeting_section(meetings, events.get("meeting_failed", 0)),
         "robustness": {
             "no_speech_reprompts": events.get("no_speech_reprompt", 0),

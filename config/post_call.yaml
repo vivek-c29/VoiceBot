@@ -1,0 +1,26 @@
+# End-of-call extraction (lead qualification now, call summary in 2.3).
+# One LLM call at shutdown, through the same Groq -> Gemini setup as the call.
+# It must never block shutdown or break it: on any failure the analytics are
+# written without the extra section.
+
+# Longest wait for the whole step (seconds), fallback provider included.
+timeout_s: 6
+
+# Token budget (Groq allows 8000 per minute): the transcript sent to the model
+# is clipped to this many characters (about 700 tokens in English; Devanagari
+# costs more per character). Bot turns are shortened first.
+max_transcript_chars: 2500
+bot_turn_chars: 120
+
+# A value longer than this is cut.
+max_value_chars: 80
+
+# Lead qualification (PROJECT_SPEC section 4: company size, industry, current
+# solution, call volume). key: what the model should look for. Add a field here
+# and it is asked, parsed and written to analytics.json with no code change.
+lead:
+  fields:
+    company_size: "number of employees or staff, or a size such as small or large"
+    industry: "the caller's business or industry, for example dental clinic"
+    current_solution: "how calls or appointments are handled now, for example a receptionist"
+    call_volume: "how many calls the caller gets, with the period they gave, for example 80 per day"
