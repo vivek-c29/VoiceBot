@@ -1,0 +1,21 @@
+# Secrets and personal data must never enter the image
+.env
+.env.*
+!.env.example
+logs/
+tests/eval/clips/
+*.pdf
+*.wav
+*.mp3
+recordings/
+
+# Not needed at run time
+.git/
+.claude/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+docs/
+tests/
