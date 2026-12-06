@@ -109,7 +109,7 @@ Secrets come from `.env` only (see `.env.example`). Everything else lives in `co
 | `topics.yaml` | The topic categories used in the analytics |
 | `post_call.yaml`, `prompts/post_call_prompt.txt` | The end-of-call summary and lead extraction |
 
-A full reference is planned in `docs/CONFIGURATION.md`.
+Every file and every `.env` key is explained in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
 ## Docker
 
@@ -128,8 +128,9 @@ src/        main.py (entry point), presale_agent.py (agent and hooks), scope_gua
             post_call.py, scenario.py, stt_eval.py
 config/     settings.py (env loader), scenarios/, prompts/, and the YAML files above
 tests/      offline unit tests, eval/ (STT clips, labels, results), redteam/ (results)
-scripts/    check_env.py, run_eval.py, redteam.py, record_eval.py, compare_llms.py, ...
-docs/       PROJECT_SPEC.md, PLAN.md and the deliverable documents
+scripts/    check_env.py, run_eval.py, redteam.py, make_metrics.py, concurrency_report.py,
+            record_eval.py, compare_llms.py, ...
+docs/       the documents listed below
 logs/       call output (git-ignored)
 ```
 
@@ -143,13 +144,13 @@ STT, TTS and the LLM are LiveKit plugins configured in `src/main.py`, so there a
 | Language detection | 100% (20 of 20 clips) | same report |
 | Scope red-team | 37 cases, 0 guard surprises, 0 possible LLM leaks | `tests/redteam/results/redteam_20261207-005133.md` |
 
-Latency and the other numbers will be in `docs/METRICS.md`.
+Latency (p50 and p95 per stage), the full tables and the honest notes are in [docs/METRICS.md](docs/METRICS.md).
 
 ## Known limitations
 
-- **Only the Presale scenario exists.** `SCENARIO=sales` or `marketing` passes the settings check but fails at start because there is no config file for them.
+- **Only the Presale scenario exists.** `SCENARIO` accepts only `presale`; Sales and Marketing scenarios were not built.
 - **Free-tier limits.** Groq allows about 8000 tokens per minute, which is tight with this prompt. The Gemini fallback protects calls, but its live test is still open. Sarvam credit is about 100 rupees, so TTS tests are limited. If it runs out, the caller hears nothing.
-- **Not tested:** 30-minute calls, 99% uptime and memory stability could not be tested on free credits. Concurrency is covered in `docs/METRICS.md` once measured.
+- **Not tested:** 30-minute calls, 99% uptime and memory stability could not be tested on free credits. Concurrency was tested lightly: 3 Playground sessions overlapped for about 30 seconds with no errors (memory not measured; see `docs/METRICS.md` and `docs/CONCURRENCY_TEST.md`).
 - **Small, self-recorded eval set.** 20 clips from one speaker. Deepgram's prerecorded endpoint was used, and live streaming may be slightly less accurate.
 - **Console mode echo.** The microphone picks up the speaker. Use headphones, or use `dev` mode with the Playground.
 - **Personal data in logs.** Names and other free text a caller says are kept in `logs/calls/`. Phone numbers are masked there. There is no automatic deletion.
@@ -158,6 +159,21 @@ Latency and the other numbers will be in `docs/METRICS.md`.
 - **Windows:** LiveKit's native files can be blocked by Windows Smart App Control. See `docs/TROUBLESHOOTING.md`.
 - **No cloud deployment.** It costs money, so only a guide is provided.
 
-## Project documents
+## Documentation
 
-[docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md) (requirements) and [docs/PLAN.md](docs/PLAN.md) (build order, decisions and learnings).
+| Document | Content |
+|---|---|
+| [docs/SETUP.md](docs/SETUP.md) | Install, configure, first run |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Mermaid diagrams, pipeline, design decisions, file mapping |
+| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Every `.env` key and every file in `config/` |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Local, Docker and a cloud guide (not deployed) |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Problems seen and their fixes |
+| [docs/METRICS.md](docs/METRICS.md) | Latency, STT accuracy, scope results, honest notes |
+| [docs/transcripts/](docs/transcripts/README.md) | Seven transcripts from real calls |
+| [docs/CONVERSATION_FLOWS.md](docs/CONVERSATION_FLOWS.md) | Conversation flow examples |
+| [docs/LANGUAGE_SWITCH_TESTS.md](docs/LANGUAGE_SWITCH_TESTS.md) | Language-switch test cases |
+| [docs/ERROR_SCENARIOS.md](docs/ERROR_SCENARIOS.md) | Error handling |
+| [docs/DEMO_ACCESS.md](docs/DEMO_ACCESS.md) | How to join a live demo |
+| [docs/CONCURRENCY_TEST.md](docs/CONCURRENCY_TEST.md) | Owner procedure for the 3-session test |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | What was skipped and what comes next |
+| [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md), [docs/PLAN.md](docs/PLAN.md) | Requirements; build order, decisions and learnings |
