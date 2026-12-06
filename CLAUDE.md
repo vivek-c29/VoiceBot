@@ -51,7 +51,7 @@ Work only on the **next unchecked item in `docs/PLAN.md`**, unless the owner say
 `.claude/agents/code-security-reviewer.md` is an independent, read-only reviewer that the owner runs. Do not invoke it yourself unless asked. When it reports findings, fix them on the same feature branch before merging.
 
 ## Commands
-Fill these in once Phase 0 settles them:
-- Run the agent in a terminal: `python src/main.py console`
-- Run the agent against the LiveKit server: `python src/main.py dev`
-- Tests: `pytest -q`
+Use the project venv: `.venv\Scripts\python.exe` (Python 3.12, Windows). Activate with `.venv\Scripts\Activate.ps1`.
+- Offline environment check (no network, no credits): `python scripts/check_env.py`
+- Tests (offline): `pytest -q`
+- **Owner only (uses provider credits):** `python src/main.py console` (mic and speaker in the terminal) or `python src/main.py dev` (connects to LiveKit Cloud; test in the Agents Playground)

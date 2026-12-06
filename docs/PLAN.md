@@ -1,6 +1,6 @@
 # PLAN — Build Order, Status, Decisions
 
-**Status:** Phase 0 not started · **Core frozen:** no · **Last updated:** 2026-12-06
+**Status:** Phase 0 done, awaiting merge · next: 1.1 · **Core frozen:** no · **Last updated:** 2026-12-06
 
 Rules: build in order. One feature equals one branch. Each feature ends with the owner's acceptance, then commit, push, merge and pull (see `CLAUDE.md`). Phase 1 is the core and must stay working forever after it is frozen.
 
@@ -31,7 +31,7 @@ Rules: build in order. One feature equals one branch. Each feature ends with the
 - If a provider returns 402 (credits exhausted), switch to the fallback through `.env`. Do not top up with money.
 
 ### Verified on 2026-12-06 (re-check the exact versions and APIs in Phase 0)
-- `livekit-plugins-sarvam` exists on PyPI and covers STT and TTS. The older Python reference describes its STT as non-streaming; newer versions mention a WebSocket path and Saaras v3. This is unconfirmed, which is one reason Sarvam is not the primary STT. ([PyPI](https://pypi.org/project/livekit-plugins-sarvam/), [ref](https://docs.livekit.io/reference/python/v1/livekit/plugins/sarvam/index.html))
+- `livekit-plugins-sarvam` 1.9.1 covers STT (default `saaras:v4`, streaming options) and TTS (default `bulbul:v3`, WebSocket streaming, `en-IN` and `hi-IN`). Sarvam is still not the primary STT because of the small credit, not because it cannot stream. ([PyPI](https://pypi.org/project/livekit-plugins-sarvam/), [ref](https://docs.livekit.io/reference/python/v1/livekit/plugins/sarvam/index.html))
 - Sarvam: ₹100 signup credits per the current docs (₹1,000 per the marketing page); credits never expire; error 402 when they run out. ([pricing](https://docs.sarvam.ai/api/getting-started/pricing), [plans](https://sarvam.ai/api-pricing))
 - Deepgram Nova-3 multilingual supports Hindi code-switching (`model=nova-3&language=multi`); $200 free credit, no card. ([changelog](https://deepgram.com/changelog/nova-3-multilingual-ga), [pricing](https://deepgram.com/pricing))
 - LiveKit Build plan: 1,000 agent minutes (hard cap), 5 concurrent agent sessions, enhanced noise cancellation listed. ([pricing](https://livekit.io/pricing), [quotas](https://docs.livekit.io/deploy/admin/quotas-and-limits/))
@@ -95,13 +95,13 @@ Claude never makes live provider calls. Code is verified with unit tests, mocks 
 
 ## Phase 0 — Setup
 Branch: `chore/project-setup`
-- [ ] `git init` (the `.gitignore` already exists), create the GitHub repo, push `main`
-- [ ] venv, `requirements.txt` with pinned versions, `.env.example`
-- [ ] Free accounts and keys: LiveKit Cloud, Deepgram, Sarvam, Gemini and/or Groq. Confirm that none needs a card. **Record the actual Sarvam credit amount.**
-- [ ] Confirm the current plugin names, versions and APIs (deepgram, sarvam, google, groq, silero, turn-detector, noise-cancellation) and record them in the Decisions log
-- [ ] Folder skeleton (spec §9); `config/settings.py` loads and validates the env, including `SCENARIO`
-- [ ] The hello-world agent runs in `console` mode with an audible reply; confirm whether console offers a text mode, which saves TTS credits
-- [ ] Fill in the **Commands** section of `CLAUDE.md`
+- [x] `git init`, GitHub repo created, `main` pushed (commits use the GitHub noreply email)
+- [x] venv (Python 3.12), `requirements.txt` with pinned versions, `.env.example`
+- [x] Free accounts and keys created (LiveKit Cloud, Deepgram, Sarvam, Gemini, Groq). Sarvam credit confirmed: ₹100.
+- [x] Plugin names, versions and APIs confirmed from the installed packages (see Decisions log and Issues / learnings)
+- [x] Folder skeleton; `config/settings.py` loads and validates the env (`SCENARIO`, `LLM_PROVIDER`); offline `scripts/check_env.py`; `tests/test_config.py`
+- [x] **(owner test)** The hello-world agent (`src/main.py`) speaks and answers in English and Hindi. Passed 2026-12-06 (see Issues / learnings for the measured numbers).
+- [x] Commands section of `CLAUDE.md` filled in
 
 ## Phase 1 — Core (must never break)
 **1.1 Voice pipeline in English** · `feat/voice-pipeline`
@@ -175,6 +175,20 @@ Branch: `docs/deliverables` (it can be split)
 | 2026-12-06 | Sarvam reserved for TTS only | ₹100 credit budget; the Indian accent is worth 10 points |
 | 2026-12-06 | Hindi replies in Devanagari, English words transliterated; same voice for both languages | Predictable TTS, detection and filtering (test in 1.2) |
 | 2026-12-06 | Scenario selectable through config, with Sales and Marketing stubs | The spec asks for configs per scenario; cheap to do |
+| 2026-12-06 | Python 3.12 venv; pinned `livekit-agents` and plugins at 1.9.1 | Verified to import together; Python 3.14 is too new for these packages |
+| 2026-12-06 | Hello-world agent uses `turn_detection="vad"` (local) | The hosted `inference.TurnDetector` uses the LiveKit key and its Inference credit; decide in 1.1 whether to use it |
+| 2026-12-06 | `LLM_PROVIDER` env var (google or groq) | The LLM is chosen in 1.1; switching must not need a code change |
+| 2026-12-06 | Gemini model pinned with `LLM_MODEL=gemini-3.5-flash-lite` | The plugin default `gemini-3.8-flash` returned 503 and timeouts; flash-lite answered in 0.89 s in a direct test and works in the voice pipeline. Groq is still untested. |
 
 ## Issues / learnings
-_(Add non-obvious problems and their fixes here as they happen.)_
+- **Windows Smart App Control blocked LiveKit's native files** (`livekit_local_inference` and `livekit_blingfire` `_native.pyd`) with "did not meet the Enterprise signing level requirements". Fixed by the owner turning Smart App Control off (Windows Security, App & browser control). It cannot be undone without reinstalling Windows on most builds. WSL2 was the alternative.
+- Python 3.14 is installed on the machine; the project uses 3.12 (`py -3.12 -m venv .venv`).
+- `livekit-plugins-turn-detector` is deprecated in 1.9.1. The replacement `livekit.agents.inference.TurnDetector` calls LiveKit's hosted service (it has `local_fallback=True`); check its credit use before relying on it.
+- Defaults in 1.9.1: Gemini `gemini-3.8-flash`, Groq `openai/gpt-oss-120b`. Set the model explicitly in 1.1 after testing.
+- `AgentSession` accepts `tts_text_transforms`, which may help with Devanagari or filtering later.
+- **Phase 0 voice test (owner, console mode), measured:** Deepgram heard English and Hindi correctly (Hindi came back in Devanagari with `language: hi`). Per turn: end-of-turn 576-586 ms, LLM first token 688-746 ms, TTS first byte 191-247 ms, **end to end 1436-1526 ms** (target < 1.5 s). A whole test run used about 215 characters of Sarvam TTS, roughly ₹0.65 of the ₹100.
+- **Issue for 1.2/1.4: the first user turn was cut short.** "What can you help me with?" was committed as "What can you" because VAD-only turn detection fired on a short pause. Add a longer endpointing delay or a turn detector (check its credit use first) and re-test.
+- **Issue for 1.2: voice and language.** The Hindi reply was written with feminine forms ("मैं अच्छी हूँ", "कर सकती हूँ") but the voice `shubh` is a male speaker, and Hindi text was synthesized with `target_language_code="en-IN"`. It sounded fine to the owner, but pick a matching voice (for example `ritu`, `pooja`, `simran`) or fix the grammatical gender in the prompt, and switch to `hi-IN` for Hindi turns and compare.
+- The harmless shutdown noise in console mode (a `KeyboardInterrupt` in the key listener and `Event loop is closed` from sounddevice) comes from Ctrl+C. Console mode is deprecated upstream; `dev` mode with the Playground is the long-term path.
+- The earlier "I'd get about 10 test calls from ₹100" estimate was far too pessimistic: at about ₹30 per 10,000 characters, ₹100 is roughly 33,000 characters.
+- Deepgram supports `language="multi"` and `"hi"`; Sarvam TTS supports `en-IN` and `hi-IN` with named voices (for example `ritu`, `shubh`, `pooja`).
