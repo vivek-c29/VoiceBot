@@ -1,0 +1,188 @@
+# Language detection and switch policy (PLAN.md, decision 4).
+# Matching is case-insensitive on whole words, after punctuation is removed.
+# Quote words such as "yes" and "no": unquoted, YAML reads them as true/false.
+# Devanagari words always count as Hindi, except the neutral words below.
+
+# A turn must have at least this many Hindi or English words (neutral words
+# do not count) before it can switch the language without an explicit request.
+min_switch_words: 3
+
+# Short replies that never switch the language on their own.
+neutral_words:
+  - "ok"
+  - "okay"
+  - "yes"
+  - "yeah"
+  - "yep"
+  - "no"
+  - "nope"
+  - sure
+  - right
+  - alright
+  - hmm
+  - hm
+  - hello
+  - hi
+  - hey
+  - bye
+  - thanks
+  - haan
+  - han
+  - ha
+  - ji
+  - theek
+  - thik
+  - acha
+  - accha
+  - achha
+  - हाँ
+  - हां
+  - जी
+  - ठीक
+  - अच्छा
+  - ओके
+  - हम्म
+  - हेलो
+  - हैलो
+
+# Common Hindi words written in Latin letters (romanized Hindi). Words that are
+# also common English words ("me", "to", "main") are left out on purpose.
+romanized_hindi:
+  - hai
+  - hain
+  - kya
+  - kaise
+  - kaisa
+  - kaisi
+  - kitna
+  - kitne
+  - kitni
+  - mujhe
+  - mera
+  - meri
+  - mere
+  - aap
+  - aapka
+  - aapki
+  - aapke
+  - hum
+  - hamare
+  - hamara
+  - nahi
+  - nahin
+  - karo
+  - kariye
+  - karna
+  - karte
+  - karta
+  - karti
+  - batao
+  - bataiye
+  - bataye
+  - chahiye
+  - ke
+  - ki
+  - ka
+  - ko
+  - se
+  - mein
+  - aur
+  - bhi
+  - ye
+  - yeh
+  - woh
+  - wo
+  - kab
+  - kahan
+  - kyun
+  - kaun
+  - bolo
+  - boliye
+  - baat
+  - samajh
+  - zaroor
+  - jaankari
+  - kuch
+  - sab
+  - abhi
+  - kal
+  - aaj
+  - waqt
+  - milna
+  - namaste
+  - dhanyavaad
+  - shukriya
+
+# Explicit requests switch at once. Keep them specific: "in Hindi" alone would
+# also match a question such as "does it work in Hindi?". A phrase must start
+# at a word boundary but may end inside a word, so "बोल" matches "बोलिए".
+explicit_requests:
+  hi:
+    - speak in hindi
+    - speak hindi
+    - talk in hindi
+    - reply in hindi
+    - continue in hindi
+    - switch to hindi
+    - hindi please
+    - hindi mein baat
+    - hindi mein bolo
+    - hindi mein boliye
+    - hindi me baat
+    - hindi me bolo
+    - हिंदी में बात
+    - हिंदी में बोल
+    - हिन्दी में बात
+    - हिन्दी में बोल
+  en:
+    - speak in english
+    - speak english
+    - talk in english
+    - reply in english
+    - continue in english
+    - switch to english
+    - english please
+    - english mein baat
+    - english mein bolo
+    - english mein boliye
+    - english me baat
+    - english me bolo
+    - इंग्लिश में बात
+    - इंग्लिश में बोल
+    - अंग्रेजी में बात
+    - अंग्रेजी में बोल
+    - अंग्रेज़ी में बात
+    - अंग्रेज़ी में बोल
+
+# One-word answers accepted after the bot asks "English or Hindi?".
+choice_words:
+  hi: [hindi, हिंदी, हिन्दी]
+  en: [english, इंग्लिश, अंग्रेजी, अंग्रेज़ी]
+
+# Per-turn notes added to the LLM context (this turn only, not kept in history).
+reply_notes:
+  hi: >-
+    Reply in Hindi, written only in Devanagari script.
+  hi_first: >-
+    Reply in Hindi, written only in Devanagari script, and in the same reply
+    briefly offer to continue in English or Hindi.
+  en: >-
+    Reply in English.
+  ask_choice: >-
+    The caller's language is unclear. Reply in English, and end by asking in
+    one short sentence whether they would prefer English or Hindi.
+
+# Typographic characters that the TTS reads badly, replaced before synthesis.
+tts_replacements:
+  "‐": "-"
+  "‑": "-"
+  "‒": "-"
+  "–": ", "
+  "—": ", "
+  "‘": "'"
+  "’": "'"
+  "“": "\""
+  "”": "\""
+  "…": "..."
+  " ": " "
+  " ": " "
