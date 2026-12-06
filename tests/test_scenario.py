@@ -32,6 +32,13 @@ def test_prompt_sets_the_language_rules() -> None:
     assert "वोक्साफ्लो" in prompt  # Hindi spelling of the company name is supplied
 
 
+def test_prompt_keeps_company_name_in_latin_for_english_replies() -> None:
+    prompt = load_scenario("presale").system_prompt
+    assert "In an English reply write the company name as VoxaFlow in Latin letters" in prompt
+    # the Hindi rule must stay next to it
+    assert "Write the company name as वोक्साफ्लो" in prompt
+
+
 def test_prompt_keeps_replies_short() -> None:
     assert "under 35 words" in load_scenario("presale").system_prompt
 
