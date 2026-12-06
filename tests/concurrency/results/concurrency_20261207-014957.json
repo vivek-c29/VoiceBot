@@ -1,0 +1,20 @@
+{
+  "run_at": "2026-12-06T20:19:57+00:00",
+  "calls_analysed": 3,
+  "calls": [
+    "20261207-014704_console-658eb672_dbca",
+    "20261207-014748_console-c993d80e_d802",
+    "20261207-014829_console-52eda8fb_561f"
+  ],
+  "max_simultaneous_sessions": 3,
+  "replies_with_latency": 5,
+  "slowest_end_to_end_ms": 1749,
+  "slowest_tts_first_byte_ms": 398,
+  "provider_error_events": 0,
+  "tts_failure_events": 0,
+  "memory_before_mb": "not measured",
+  "memory_after_mb": "not measured",
+  "mode": "Agents Playground, 3 sessions on one dev worker (close reason PARTICIPANT_DISCONNECTED, real LiveKit rooms)",
+  "all_three_open_for_s": 32,
+  "owner_note": "Mic muted per tab in the Playground. Tab 1 and tab 2 were spoken to with different content and each answered its own input; tab 3 was muted and only greeted, reprompted and ended. Memory not measured. Only about 30 s with all three open and 5 replies went through the LLM, so this is a light load test."
+}
