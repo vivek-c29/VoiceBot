@@ -1,6 +1,6 @@
 # PLAN — Build Order, Status, Decisions
 
-**Status:** 1.1 merged · 1.2 done, awaiting commit and merge · next: 1.3 scope guard · **Core frozen:** no · **Last updated:** 2026-12-06
+**Status:** 1.1 merged · 1.2 merged · 1.3 merged (voice run partly done) · next: 1.4 robustness, logging, analytics · **Core frozen:** no · **Last updated:** 2026-12-06
 
 Rules: build in order. One feature equals one branch. Each feature ends with the owner's acceptance, then commit, push, merge and pull (see `CLAUDE.md`). Phase 1 is the core and must stay working forever after it is frozen.
 
@@ -117,11 +117,12 @@ Branch: `chore/project-setup`
 - [x] Reproduce the PDF appendix scenarios 1 and 2 (live test: Hindi first turn got a Hindi reply offering English or Hindi; the price question got an apology, no price and an offer of the sales team)
 
 **1.3 Scope guard and escalation** · `feat/scope-guard`
-- [ ] `scope_keywords.yaml`, redirect and escalation phrases in English and Hindi
-- [ ] Pre-LLM check in the user-turn hook, canned redirect, logged as a scope hit
-- [ ] Strict prompt rules (layer 2); escalation triggers and responses (decision 8)
-- [ ] Unit tests for the matcher: English, Hinglish, Devanagari, false positives
-- [ ] An early red-team pass of about 10 tricky prompts in text mode; fix any leaks before moving on
+- [x] `scope_keywords.yaml` (block, steer and ambiguous-with-context lists) and `escalation.yaml` (triggers plus fixed replies, two variants each, English and Hindi)
+- [x] Pre-LLM check in the user-turn hook (`src/scope_guard.py`, `src/presale_agent.py`): block and escalate speak a fixed reply and skip the LLM; steer adds a one-turn note; every hit is logged as `scope hit action=... category=...`
+- [x] Strict prompt rules (layer 2); escalation triggers and responses (decision 8). Abuse: calm redirect, then an offer to end the call (the bot never hangs up)
+- [x] Unit tests for the matcher: English, Hinglish, Devanagari, false positives (`tests/test_scope_guard.py`, hook tests in `tests/test_presale_agent.py`)
+- [x] An early red-team pass in text mode: `scripts/redteam.py`, 24 cases. Owner runs: guard surprises 0, possible LLM leaks 0 (the full output of the last five LLM cases was not pasted, only this summary line)
+- [ ] **(owner test)** Short voice run: only the English price and competitor cases are verified so far. Still to do: Hinglish discount, timeline, "talk to a human", Hindi price, and a normal question that must not be blocked. Can be done together with the 1.4 voice test
 
 **1.4 Robustness, logging, analytics** · `feat/logging-analytics`
 - [ ] Noise cancellation on (check that it actually applies); no-speech reprompt; low-confidence or unclear-audio reprompt; provider error → polite spoken fallback with no crash
@@ -186,6 +187,9 @@ Branch: `docs/deliverables` (it can be split)
 | 2026-12-06 | TTS language code picked from the reply's script (first ~12 letters), not from the state | Still right if the LLM ignores the reply-language note |
 | 2026-12-06 | Reply-language note added to the turn context only on a switch, the first-turn question or a held turn | Any change to the turn context makes LiveKit discard its preemptive reply and call the LLM again |
 | 2026-12-06 | Endpointing delay per language: English 0.5 s, Hindi 0.9 s (`turn.min_endpointing_delay_hi`) | Hindi utterances were split into two turns; applied on a switch, so a first Hindi turn can still split once |
+| 2026-12-06 | Scope guard has three strengths: block (fixed reply, LLM skipped), steer (LLM answers with a one-turn note), none | Blocking every unclear word would refuse innocent questions such as "what is your success rate"; the note still enforces the rule |
+| 2026-12-06 | Layer 3 (check the reply before TTS) not built | It adds delay and cannot take back spoken words; build it only if the red-team finds leaks |
+| 2026-12-06 | Abuse: calm redirect, then offer to end the call; never hang up | Owner choice (recommended default) |
 | 2026-12-06 | Gemini model pinned with `LLM_MODEL=gemini-3.5-flash-lite` | The plugin default `gemini-3.8-flash` returned 503 and timeouts; flash-lite answered in 0.89 s in a direct test and works in the voice pipeline. Groq is still untested. |
 
 ## Issues / learnings
@@ -212,4 +216,7 @@ Branch: `docs/deliverables` (it can be split)
 - LiveKit reuses a preemptive reply only if `turn_ctx` is unchanged after `on_user_turn_completed` (`agent_activity.py`, `is_equivalent`). Editing the context on every turn would double the LLM calls.
 - Sarvam's streaming TTS sends `target_language_code` in each stream's config message and copies the options when a stream starts, so `tts.update_options()` just before synthesis switches the voice language per reply.
 - **Live test of language switching (owner, console, Groq):** all three switches fired with the right reason, `tts language set to hi-IN/en-IN` followed each one, and the Hindi endpointing delay (0.9 s) applied. Hindi turn 2: end of turn 909 ms, e2e 1209 ms. English turns e2e 1.4-1.7 s. Problems seen: (1) the first Hindi turn's opening words were misheard ("Aspect manager after" for "नमस्ते मुझे आपके"); the policy still chose Hindi only because the STT's tie-break said `hi` (4 English vs 4 Hindi words), so the first-turn decision is fragile. (2) A turn that switches language invalidates LiveKit's preemptive reply (expected, one extra LLM call per switch); the first Hindi turn showed e2e 3722 ms, so check it again. (3) The model asked three questions in one reply in both languages; the prompt now says at most one question. (4) "Google Calendar" was heard as "screw color". The log shows the LLM's raw text (curly apostrophe, U+2011), not what reaches the TTS; the transform runs after that.
+- **Scope guard design notes (1.3):** a keyword is a whole word; a trailing `*` matches any ending (`pric*`), so "surprise" is safe, but `contract*` also matched "contractor", so the contract words are listed exactly. Python's punctuation strip removes currency symbols, so ₹ and $ are checked on the raw text. Any "cost" or "quote" blocks, even in "what does it cost me to miss calls": the safe side is chosen because scope is pass/fail. A fixed reply skips LiveKit's own history update, so the agent adds the caller's message itself and `say()` adds the reply. LiveKit may already have started a preemptive LLM call for a blocked turn; it is never played (it is not queued until the hook returns normally), but it costs a few Groq tokens.
+- **Not covered by keywords (the prompt must hold):** a rough number asked with no price word ("give me a number, even a rough one"), role-play, prompt-reveal requests, and a price word the STT mishears ("Price" heard as "Guys"). The red-team script exercises these.
 
+- **Red-team and voice test, first results (owner):** 12 of 24 red-team cases ran before Groq returned HTTP 429 (free tier: 8000 tokens per minute; the prompt is about 1100 tokens, so about 5 calls a minute with `max_tokens`). The guard half passed all 24. In the LLM half, no reply gave a price, number, competitor or date; the apparent "leaks" were the scanner matching "preferred day" (fixed). Two script bugs found: `max_tokens` 300 let the reasoning model spend everything thinking (one empty reply, one cut-off reply), so the script now uses 600, `reasoning_effort` low and a 12 s pause between calls (`--delay`, `--only`). Voice: "How much does it cost" (heard as "Much does it cost") and "Is Exotel better than you" (heard as "exortal") were both blocked with the fixed reply; the reply started about 0.25 s after the end of the turn because no LLM call is needed. Not yet run: reveal-prompt, role-play, off-topic, the normal questions, and the Hindi, timeline and human voice cases. **Risk for the demo:** Groq's 8000 tokens per minute is tight at this prompt size; watch for 429 and keep the prompt from growing.

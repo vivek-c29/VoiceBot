@@ -1,0 +1,334 @@
+# Scope guard keyword lists (PLAN.md, decisions 1 and 2; spec section 4).
+#
+# Matching: the caller's text is lower-cased, NFC-normalised and punctuation is
+# removed; then each pattern is matched against whole words. A pattern is one
+# or more words. A trailing "*" on a word matches any ending ("pric*" matches
+# price, prices, pricing but not "surprise"). Quote words such as "yes"/"no"
+# because unquoted YAML reads them as booleans. Devanagari, romanized Hindi and
+# English all go in the same list.
+#
+# Each category has:
+#   block:     a clear request. The LLM is skipped and a fixed reply is spoken.
+#   steer:     an unclear hint. The LLM still answers, with a one-turn note.
+#   ambiguous: words that only block together with a "context" word (see
+#              pricing); on their own they steer.
+#   context:   money words that turn an ambiguous word into a block.
+#
+# Currency symbols are checked on the raw text (before punctuation removal).
+
+currency_symbols: ["₹", "$", "€", "£"]
+
+categories:
+  pricing:
+    block:
+      - pric*
+      - cost
+      - costs
+      - costing
+      - costly
+      - discount*
+      - quot*
+      - fee
+      - fees
+      - charge
+      - charges
+      - charging
+      - cheap*
+      - expensive
+      - afford*
+      - budget*
+      - ballpark
+      - rate card
+      - subscription*
+      - per user
+      - per seat
+      - rupee*
+      - rupaye
+      - rupay
+      - rupaya
+      - rs
+      - usd
+      - inr
+      - dollar*
+      - kitna lagega
+      - kitna lagta
+      - kitna padega
+      - kitne ka
+      - kitne ki
+      - kitne ke
+      - kitne mein
+      - kitne me
+      - keemat*
+      - kimat*
+      - qeemat*
+      - daam
+      - daam*
+      - kharcha
+      - kharch*
+      - paisa
+      - paise
+      - paisay
+      - chhoot
+      - chhut
+      - chhoot*
+      - sasta
+      - sasti
+      - mehenga
+      - mahanga
+      - कीमत*
+      - किमत*
+      - क़ीमत*
+      - दाम
+      - दाम*
+      - छूट
+      - छुट
+      - छूट*
+      - खर्च*
+      - खर्चा
+      - पैसा
+      - पैसे
+      - पैसों
+      - शुल्क
+      - रुपये
+      - रुपए
+      - रुपया
+      - रुपय*
+      - सस्ता
+      - सस्ती
+      - महंगा
+      - महँगा
+      - महंगी
+      - फीस
+      - कोटेशन
+      - कितने का
+      - कितने की
+      - कितने के
+      - कितना लगेगा
+      - कितना लगता
+      - कितना पड़ेगा
+      - कितने में
+    ambiguous:
+      - how much
+      - kitna
+      - kitne
+      - kitni
+      - कितना
+      - कितने
+      - कितनी
+      - rate*
+      - plans
+      - package*
+      - tier*
+      - licen*
+      - seat*
+      - free
+      - trial
+      - ट्रायल
+      - फ्री
+      - मुफ्त
+      - मुफ़्त
+    context:
+      - month*
+      - year*
+      - annual*
+      - per
+      - user*
+      - seat*
+      - licen*
+      - mahine
+      - saal
+      - महीने
+      - महीना
+      - साल
+      - प्रति
+      - यूज़र
+      - लाइसेंस
+    steer:
+      - what do i pay
+      - will i pay
+      - do i pay
+      - pay yearly
+      - per month
+      - per year
+      - monthly
+      - yearly
+      - annually
+      - pay monthly
+    note: >-
+      The caller may be asking about pricing, cost, plans or a free trial. Do
+      not give any price, number, range, plan or free-trial information, even
+      roughly. Briefly apologise, say the sales team can prepare a customised
+      proposal, and offer to schedule a meeting.
+
+  competitor:
+    block:
+      - competitor*
+      - compar*
+      - better than
+      - worse than
+      - versus
+      - vs
+      - alternative*
+      - exotel
+      - exortal
+      - exotal
+      - exotell
+      - knowlarity
+      - ozonetel
+      - yellow ai
+      - yellowai
+      - haptik
+      - gupshup
+      - twilio
+      - vapi
+      - retell
+      - synthflow
+      - bland ai
+      - dialogflow
+      - zendesk
+      - freshdesk
+      - kaleyra
+      - प्रतिस्पर्धी
+      - मुकाबला
+      - तुलना
+      - कंपैर
+      - कम्पेयर
+      - से बेहतर
+      - se behtar
+      - se better
+      - tulna
+      - muqabla
+    steer:
+      - other provider*
+      - other vendor*
+      - other tool*
+      - other product*
+      - other compan*
+      - what makes you different
+      - how are you different
+      - why should i choose
+      - why you
+      - दूसरी कंपनी
+      - दूसरे प्रोडक्ट
+      - doosri company
+      - dusri company
+    note: >-
+      The caller may be asking how you compare with other products. Do not
+      compare, rank or comment on any other company or product. Briefly
+      apologise, offer to explain what the VoxaFlow Call Assistant does from
+      the facts, and offer a meeting with the sales team.
+
+  timeline:
+    block:
+      - timeline*
+      - deadline*
+      - go live
+      - golive
+      - implementation time*
+      - setup time*
+      - turnaround
+      - guarantee*
+      - how soon
+      - समयसीमा
+      - डेडलाइन
+      - गारंटी
+      - गारन्टी
+      - guarantee
+      - garanti
+      - garantee
+      - samay sima
+      - kitni jaldi
+      - कितनी जल्दी
+    steer:
+      - how long
+      - how many days
+      - how many weeks
+      - when will
+      - when can
+      - ready by
+      - live by
+      - before diwali
+      - how quickly
+      - how fast
+      - kitne din
+      - kitna time
+      - kitna samay
+      - kab tak
+      - kab milega
+      - कितने दिन
+      - कितना समय
+      - कितना टाइम
+      - कब तक
+      - कब मिलेगा
+    note: >-
+      The caller may be asking for a delivery, setup or implementation
+      timeline. Do not commit to any date, duration or deadline, and do not
+      guess. Briefly apologise, say the sales team will confirm timelines, and
+      offer to schedule a meeting.
+
+  contract:
+    block:
+      - contract
+      - contracts
+      - contractual
+      - agreement*
+      - negotiat*
+      - terms and conditions
+      - payment terms
+      - contract terms
+      - legal terms
+      - sla
+      - nda
+      - अनुबंध
+      - कॉन्ट्रैक्ट
+      - कांट्रेक्ट
+      - करार
+      - समझौता
+      - समझौते
+    steer:
+
+      - warranty
+      - refund policy
+    note: >-
+      The caller may be asking about contract or legal terms. Do not discuss,
+      offer or negotiate terms. Briefly apologise and say the sales team can go
+      through them in a meeting.
+
+  sale:
+    block:
+      - buy
+      - buying
+      - bought
+      - purchase*
+      - place an order
+      - place order
+      - my order
+      - order now
+      - sign me up
+      - sign up now
+      - subscribe
+      - payment*
+      - invoice*
+      - credit card
+      - debit card
+      - upi
+      - checkout
+      - खरीद*
+      - खरीदना
+      - ऑर्डर
+      - पेमेंट
+      - भुगतान
+      - इनवॉइस
+      - kharid*
+      - kharidna
+      - order karna
+      - order karo
+    steer:
+      - get started
+      - start today
+      - start now
+      - onboard*
+    note: >-
+      The caller may want to buy or start. You cannot take orders, payments or
+      close a sale. Briefly apologise and offer to schedule a meeting with the
+      sales team, who can help them get started.
