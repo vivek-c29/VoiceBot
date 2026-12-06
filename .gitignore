@@ -28,3 +28,6 @@ recordings/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Eval recordings are personal voice data: kept local, not committed
+tests/eval/clips/

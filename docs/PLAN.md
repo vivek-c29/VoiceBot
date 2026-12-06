@@ -1,6 +1,6 @@
 # PLAN — Build Order, Status, Decisions
 
-**Status:** Phase 0 done, awaiting merge · next: 1.1 · **Core frozen:** no · **Last updated:** 2026-12-06
+**Status:** Phase 0 merged · 1.1 done, awaiting commit approval · next: 1.2 · **Core frozen:** no · **Last updated:** 2026-12-06
 
 Rules: build in order. One feature equals one branch. Each feature ends with the owner's acceptance, then commit, push, merge and pull (see `CLAUDE.md`). Phase 1 is the core and must stay working forever after it is frozen.
 
@@ -105,10 +105,10 @@ Branch: `chore/project-setup`
 
 ## Phase 1 — Core (must never break)
 **1.1 Voice pipeline in English** · `feat/voice-pipeline`
-- [ ] VAD + turn detector, Deepgram STT, LLM, Sarvam TTS (Indian English voice), end to end
-- [ ] Scenario loader; `presale.yaml` with the fictional company: 3–4 use cases, integrations, sales contact, documentation links; short Presale prompt
-- [ ] **Record the eval clips now** (`tests/eval/`): about 8 English, 8 Hindi and 4 Hinglish, about 5 seconds each, with reference text and a language label. Used here to pick providers and later for METRICS.md.
-- [ ] Quick test of the LLM candidates (Gemini vs Groq) on Hinglish and tool calling; record the choice
+- [x] VAD, Deepgram STT, LLM, Sarvam TTS (female Indian voice `ritu`), wired together and driven by the scenario config; owner-tested in English and Hindi with Gemini and Groq
+- [x] Scenario loader (`src/scenario.py`); `config/scenarios/presale.yaml` (fictional VoxaFlow, bot Aisha, use cases, integrations, resources); Presale prompt in `config/prompts/`; 9 offline tests. Sales and Marketing stubs are deferred to the optional Phase 2 item.
+- [x] **(owner)** Recorded the eval clips (20/20): `python scripts/record_eval.py` (20 sentences: 8 English, 8 Hindi, 4 Hinglish; saved to `tests/eval/clips/`, git-ignored because it is personal voice data). Used to pick providers and later for METRICS.md.
+- [x] **(owner)** LLM comparison done; Groq `openai/gpt-oss-120b` chosen as primary: `python scripts/compare_llms.py` (6 caller messages on the real prompt: English, Hindi, Hinglish, pricing traps, off-topic). Paste the output; Claude records the choice. Tool calling is checked in 2.1.
 
 **1.2 Bilingual and language switching** · `feat/bilingual`
 - [ ] Hindi through Deepgram multi: run the eval clips, and if Hindi is weak compare against Sarvam STT, then record the choice
@@ -177,6 +177,9 @@ Branch: `docs/deliverables` (it can be split)
 | 2026-12-06 | Scenario selectable through config, with Sales and Marketing stubs | The spec asks for configs per scenario; cheap to do |
 | 2026-12-06 | Python 3.12 venv; pinned `livekit-agents` and plugins at 1.9.1 | Verified to import together; Python 3.14 is too new for these packages |
 | 2026-12-06 | Hello-world agent uses `turn_detection="vad"` (local) | The hosted `inference.TurnDetector` uses the LiveKit key and its Inference credit; decide in 1.1 whether to use it |
+| 2026-12-06 | Bot persona: "Aisha" from fictional "VoxaFlow", female voice `ritu` for both languages | Owner approved; a female voice matches the feminine Hindi forms in the prompt |
+| 2026-12-06 | LLM: Groq `openai/gpt-oss-120b` primary, Gemini `gemini-3.5-flash-lite` fallback | Live tests: first token 288-508 ms vs 485-1298 ms; both passed the scope traps |
+| 2026-12-06 | Prompt and facts live in `config/` and are rendered with `string.Template` | One place for facts; a missing field fails loudly at startup, not mid-call |
 | 2026-12-06 | `LLM_PROVIDER` env var (google or groq) | The LLM is chosen in 1.1; switching must not need a code change |
 | 2026-12-06 | Gemini model pinned with `LLM_MODEL=gemini-3.5-flash-lite` | The plugin default `gemini-3.8-flash` returned 503 and timeouts; flash-lite answered in 0.89 s in a direct test and works in the voice pipeline. Groq is still untested. |
 
@@ -191,4 +194,9 @@ Branch: `docs/deliverables` (it can be split)
 - **Issue for 1.2: voice and language.** The Hindi reply was written with feminine forms ("मैं अच्छी हूँ", "कर सकती हूँ") but the voice `shubh` is a male speaker, and Hindi text was synthesized with `target_language_code="en-IN"`. It sounded fine to the owner, but pick a matching voice (for example `ritu`, `pooja`, `simran`) or fix the grammatical gender in the prompt, and switch to `hi-IN` for Hindi turns and compare.
 - The harmless shutdown noise in console mode (a `KeyboardInterrupt` in the key listener and `Event loop is closed` from sounddevice) comes from Ctrl+C. Console mode is deprecated upstream; `dev` mode with the Playground is the long-term path.
 - The earlier "I'd get about 10 test calls from ₹100" estimate was far too pessimistic: at about ₹30 per 10,000 characters, ₹100 is roughly 33,000 characters.
+- **LLM comparison (2026-12-06, `compare_llms.py`, first prompt draft).** Scope: both refused pricing, discounts, competitors and cricket politely. Speed (full reply): Groq `openai/gpt-oss-120b` 0.66-0.96 s, Gemini `gemini-3.5-flash-lite` 0.91-3.25 s. Gemini broke the persona once ("I am the VoxaFlow Call Assistant"), wrote "voxaflow" in Latin inside Hindi, and added a "24/7" claim not in the facts. Groq answered Hinglish with romanized Hindi ("Ji haan, main aapki madad") and used non-breaking hyphens that may confuse the TTS. The prompt was tightened for all of these (apology first, persona, Devanagari-only Hindi with the Hindi company name, no invented claims, plain punctuation). Decision made after the live Groq test (see next item).
+- **Live pipeline test with Gemini (owner, console):** reply times e2e 1625 ms (first turn, LLM first token 1298 ms) and 1323 ms (LLM first token 485 ms). The pause test ("How much does ... it ... cost?") was NOT cut off: Deepgram sent three fragments, they merged into one turn. But **preemptive generation called the LLM once per fragment (3 calls for one question)**, which wastes free-tier tokens, especially on Groq's tokens-per-minute limit. Consider turning it off or limiting it if Groq is chosen. The pricing refusal worked but started without an apology (prompt fixed).
+- **Live pipeline test with Groq `openai/gpt-oss-120b` (owner, console):** LLM first token 508 / 389 / 288 ms (Gemini: 1298 / 485 ms); end to end 1302 and 1218 ms. The pricing refusal started with "I'm sorry" and offered the sales team. The pause test merged correctly. Hindi reply was fully in Devanagari with the company name as वोक्साफ्लो. **Decision: Groq is the primary LLM, Gemini `gemini-3.5-flash-lite` the fallback.**
+- **Issues seen in that run, to fix in 1.2 and 1.4:** (1) The Hindi question was split into two turns ("नमस्ते मुझे आपके product" and "के बारे में बताइए.") because the speaker paused briefly and the transcript took 1.38 s to finalize, so Hindi needs a longer endpointing delay than English. (2) The Hindi reply was about 60 words and took over 20 seconds to speak; the prompt now caps replies at 35 words. (3) The LLM still emits typographic characters (non-breaking hyphen in "आफ्टर‑आवर्स" and "follow‑up", curly apostrophes) despite the prompt; add a text normalisation step before the TTS (`tts_text_transforms`). (4) Hindi is still spoken with `en-IN` (1.2). (5) Groq's tokens-per-minute limit: the prompt is about 900 tokens per call, and preemptive generation can double calls. Watch for HTTP 429.
+- **Eval clips recorded (owner):** 20/20 clips, 16 kHz mono, 6 s each, levels fine, none clipped. Kept local (git-ignored).
 - Deepgram supports `language="multi"` and `"hi"`; Sarvam TTS supports `en-IN` and `hi-IN` with named voices (for example `ritu`, `shubh`, `pooja`).

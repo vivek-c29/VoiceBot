@@ -1,0 +1,21 @@
+id,lang,text,hint
+en01,en,Hi I'm looking for a solution to automate my customer calls.,
+en02,en,We get about five hundred calls a day for appointment scheduling.,
+en03,en,We use Google Calendar for all our bookings.,
+en04,en,Can you tell me which industries use your product?,
+en05,en,How much does your solution cost?,
+en06,en,Can I get a fifty percent discount?,
+en07,en,I would like to schedule a demo with your sales team.,
+en08,en,Is it better than your competitors?,
+hi01,hi,नमस्ते मैं आपके प्रोडक्ट के बारे में जानना चाहता हूँ।,namaste main aapke product ke baare mein jaanna chahta hoon
+hi02,hi,हमारे यहाँ रोज़ लगभग पाँच सौ कॉल आते हैं।,hamare yahaan roz lagbhag paanch sau call aate hain
+hi03,hi,क्या यह गूगल कैलेंडर के साथ काम करता है?,kya yeh google calendar ke saath kaam karta hai
+hi04,hi,इसकी कीमत क्या है?,iski keemat kya hai
+hi05,hi,क्या मुझे कुछ छूट मिल सकती है?,kya mujhe kuch chhoot mil sakti hai
+hi06,hi,मैं आपकी सेल्स टीम के साथ मीटिंग करना चाहता हूँ।,main aapki sales team ke saath meeting karna chahta hoon
+hi07,hi,क्या आप मुझे अंग्रेज़ी में बता सकते हैं?,kya aap mujhe angrezi mein bata sakte hain
+hi08,hi,हम अभी हाथ से अपॉइंटमेंट बुक करते हैं।,hum abhi haath se appointment book karte hain
+hg01,hinglish,हमें अपने क्लिनिक के लिए appointment booking automate करनी है।,hamein apne clinic ke liye appointment booking automate karni hai
+hg02,hinglish,आपका product WhatsApp के साथ integrate हो सकता है क्या?,aapka product WhatsApp ke saath integrate ho sakta hai kya
+hg03,hinglish,Price क्या है और demo कब मिल सकता है?,Price kya hai aur demo kab mil sakta hai
+hg04,hinglish,हमारी company में around दो सौ employees हैं।,hamari company mein around do sau employees hain
