@@ -1,0 +1,142 @@
+# Topic taxonomy for call analytics (PLAN.md, decision 7).
+# Each caller turn gets one topic. Scope-guard hits tag themselves first
+# (pricing_request, competitor, timeline_request, contract, sale_request,
+# escalation). Otherwise the first topic below with a matching keyword wins,
+# in the order listed. A turn with no match is "unclassified".
+# Same matching rules as scope_keywords.yaml (whole words, "*" = any ending).
+
+# Map of scope-guard categories to topic names.
+scope_topics:
+  pricing: pricing_request
+  competitor: competitor
+  timeline: timeline_request
+  contract: contract
+  sale: sale_request
+  injection: off_topic
+  abuse: escalation
+  human: escalation
+  legal: escalation
+  privacy: escalation
+  complaint: escalation
+
+topics:
+  scheduling:
+    - meeting
+    - demo
+    - schedule*
+    - appointment with
+    - call back
+    - callback
+    - tomorrow
+    - monday
+    - tuesday
+    - wednesday
+    - thursday
+    - friday
+    - saturday
+    - next week
+    - pm
+    - मीटिंग
+    - डेमो
+    - कल
+    - सोमवार
+    - मंगलवार
+    - बुधवार
+    - गुरुवार
+    - शुक्रवार
+    - शनिवार
+    - बजे
+    - milna
+  integrations:
+    - integrat*
+    - calendar*
+    - google calendar
+    - outlook
+    - whatsapp
+    - crm
+    - connect with
+    - sync*
+    - कैलेंडर
+    - आउटलुक
+    - व्हाट्सएप
+    - इंटीग्रेशन
+  needs_discovery:
+    - we run
+    - we are a
+    - we have
+    - my clinic
+    - our clinic
+    - my business
+    - our business
+    - clinic
+    - salon
+    - hospital
+    - restaurant
+    - store
+    - shop
+    - missed calls
+    - miss calls
+    - calls a day
+    - calls per day
+    - staff
+    - receptionist
+    - हमारा
+    - मेरा क्लिनिक
+    - क्लिनिक
+    - सैलून
+    - अस्पताल
+    - दुकान
+    - स्टाफ
+    - कॉल्स
+  product_info:
+    - product
+    - feature*
+    - what can
+    - what does
+    - how does
+    - how it works
+    - use case*
+    - booking
+    - reschedul*
+    - cancel*
+    - after hours
+    - documentation
+    - docs
+    - प्रोडक्ट
+    - फीचर
+    - बुकिंग
+    - बारे में
+    - कैसे काम
+    - क्या कर सकता
+  greeting:
+    - hello
+    - hi
+    - hey
+    - good morning
+    - good afternoon
+    - good evening
+    - namaste
+    - नमस्ते
+    - नमस्कार
+    - हेलो
+    - हैलो
+  off_topic:
+    - cricket
+    - football
+    - movie*
+    - film*
+    - weather
+    - news
+    - politic*
+    - election*
+    - joke
+    - song*
+    - recipe*
+    - क्रिकेट
+    - फिल्म
+    - मौसम
+    - खबर
+    - राजनीति
+    - चुनाव
+    - मजाक
+    - गाना

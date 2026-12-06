@@ -96,7 +96,13 @@ triggers:
     - data protection
     - consent
     - do not call
-    - recording*
+    - recorded
+    - are you recording
+    - is this recording
+    - stop recording
+    - delete my recording
+    - my recording
+    - my recordings
     - प्राइवेसी
     - गोपनीयता
     - मेरा डेटा
@@ -205,3 +211,8 @@ redirects:
       - "I'm sorry, I can't take orders or payments on this call, but our sales team can help you get started. Shall I set up a meeting with them?"
     hi:
       - "माफ़ कीजिए, मैं इस कॉल पर ऑर्डर या भुगतान नहीं ले सकती, लेकिन हमारी सेल्स टीम आपकी शुरुआत में मदद कर सकती है। क्या मैं उनके साथ मीटिंग तय कर दूँ?"
+  injection:
+    en:
+      - "I'm sorry, I can only help with questions about $company and setting up a meeting with our team. How can I help you with that?"
+    hi:
+      - "माफ़ कीजिए, मैं सिर्फ़ $company_hi और हमारी टीम के साथ मीटिंग तय करने में मदद कर सकती हूँ। मैं आपकी इसमें क्या मदद करूँ?"

@@ -1,0 +1,49 @@
+# Robustness settings and the fixed phrases spoken when something goes wrong.
+# Hindi phrases use Devanagari only and feminine forms (the bot is Aisha).
+
+# Noise cancellation on the caller's audio (LiveKit Cloud, applies in `dev`
+# mode through the room; console mode reads the local mic and skips it).
+#   nc:  Krisp background noise removal. No extra cost per LiveKit docs.
+#   bvc: background voice cancellation (voice isolation). May use plan minutes,
+#        so it is not the default (zero-cost rule).
+#   off: disabled.
+noise_cancellation: nc
+
+# No speech: LiveKit marks the caller "away" after this many seconds of
+# silence from both sides. The bot then asks if they are still there, up to
+# max_no_speech_reprompts times, waiting the same time between prompts, then
+# says goodbye and ends the session.
+no_speech_timeout_s: 12
+max_no_speech_reprompts: 2
+
+# Unclear audio: a short turn (at most unclear_max_words words) whose STT
+# confidence is below min_transcript_confidence gets "please say that again"
+# instead of an LLM reply. Kept low so normal speech is never refused.
+min_transcript_confidence: 0.35
+unclear_max_words: 4
+
+phrases:
+  no_speech:
+    en:
+      - "Are you still there?"
+      - "I can't hear anything. Are you still on the line?"
+    hi:
+      - "क्या आप अभी भी लाइन पर हैं?"
+      - "मुझे कुछ सुनाई नहीं दे रहा। क्या आप अभी भी लाइन पर हैं?"
+  goodbye_no_speech:
+    en:
+      - "It seems we got disconnected. Thank you for calling VoxaFlow. Goodbye!"
+    hi:
+      - "लगता है कनेक्शन टूट गया है। वोक्साफ्लो को कॉल करने के लिए धन्यवाद। नमस्ते!"
+  unclear_audio:
+    en:
+      - "Sorry, I didn't catch that. Could you please say it again?"
+      - "Sorry, the line was unclear. Could you repeat that?"
+    hi:
+      - "माफ़ कीजिए, मैं ठीक से सुन नहीं पाई। क्या आप दोबारा बोल सकते हैं?"
+      - "माफ़ कीजिए, आवाज़ साफ़ नहीं आई। क्या आप फिर से बताएँगे?"
+  provider_error:
+    en:
+      - "Sorry, I'm having a small technical issue. Could you please say that again?"
+    hi:
+      - "माफ़ कीजिए, थोड़ी तकनीकी दिक्कत आ रही है। क्या आप फिर से बताएँगे?"

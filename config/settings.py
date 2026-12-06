@@ -24,6 +24,8 @@ REQUIRED_KEYS = (
     "SARVAM_API_KEY",
 )
 LLM_KEYS = {"google": "GOOGLE_API_KEY", "groq": "GROQ_API_KEY"}
+# Model used when a provider is the fallback (``LLM_FALLBACK_MODEL`` overrides it).
+FALLBACK_MODELS = {"google": "gemini-3.5-flash-lite", "groq": "openai/gpt-oss-120b"}
 VALID_SCENARIOS = ("presale", "sales", "marketing")
 
 
@@ -38,6 +40,8 @@ class Settings:
     scenario: str
     llm_provider: str
     llm_model: str | None = None
+    llm_fallback_provider: str | None = None
+    llm_fallback_model: str | None = None
 
 
 def missing_keys(env: dict[str, str] | None = None) -> list[str]:
@@ -77,4 +81,25 @@ def load_settings(env_file: Path | None = None) -> Settings:
 
     provider = os.environ.get("LLM_PROVIDER", "google").strip().lower() or "google"
     model = os.environ.get("LLM_MODEL", "").strip() or None
-    return Settings(scenario=scenario, llm_provider=provider, llm_model=model)
+    fallback, fallback_model = _fallback(provider)
+    return Settings(
+        scenario=scenario,
+        llm_provider=provider,
+        llm_model=model,
+        llm_fallback_provider=fallback,
+        llm_fallback_model=fallback_model,
+    )
+
+
+def _fallback(provider: str) -> tuple[str | None, str | None]:
+    """Pick the fallback LLM: the other provider, if its key is set.
+
+    ``LLM_FALLBACK=off`` disables it. Only key presence is checked, never values.
+    """
+    if os.environ.get("LLM_FALLBACK", "").strip().lower() == "off":
+        return None, None
+    for other, key in LLM_KEYS.items():
+        if other != provider and os.environ.get(key, "").strip():
+            model = os.environ.get("LLM_FALLBACK_MODEL", "").strip() or FALLBACK_MODELS[other]
+            return other, model
+    return None, None
