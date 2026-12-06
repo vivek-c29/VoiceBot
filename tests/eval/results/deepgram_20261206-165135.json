@@ -1,0 +1,246 @@
+{
+  "meta": {
+    "provider": "deepgram",
+    "model": "nova-3",
+    "language": "multi",
+    "endpoint": "prerecorded",
+    "run_at": "2026-12-06T16:51:35"
+  },
+  "summary": {
+    "en": {
+      "clips": 8,
+      "wer": 0.02857142857142857,
+      "cer": 0.0273972602739726,
+      "accuracy": 0.9714285714285714,
+      "target_max_wer": 0.08,
+      "passes": true,
+      "detection_accuracy": 1.0
+    },
+    "hi": {
+      "clips": 8,
+      "wer": 0.03076923076923077,
+      "cer": 0.03934426229508197,
+      "accuracy": 0.9692307692307692,
+      "target_max_wer": 0.15,
+      "passes": true,
+      "detection_accuracy": 1.0
+    },
+    "hinglish": {
+      "clips": 4,
+      "wer": 0.05405405405405406,
+      "cer": 0.030927835051546393,
+      "accuracy": 0.9459459459459459,
+      "target_max_wer": null,
+      "passes": null,
+      "detection_accuracy": 1.0
+    },
+    "overall": {
+      "clips": 20,
+      "detection_accuracy": 1.0,
+      "target_min_detection": 0.95,
+      "passes": true
+    }
+  },
+  "clips": [
+    {
+      "clip_id": "en01",
+      "label": "en",
+      "reference": "Hi I'm looking for a solution to automate my customer calls.",
+      "hypothesis": "Hi. I am looking for a solution to automate my customer calls.",
+      "detected": "en",
+      "wer_raw": 0.08333333333333333,
+      "wer": 0.08333333333333333,
+      "cer": 0.017241379310344827
+    },
+    {
+      "clip_id": "en02",
+      "label": "en",
+      "reference": "We get about five hundred calls a day for appointment scheduling.",
+      "hypothesis": "We get about five hundred calls a day for appointment February.",
+      "detected": "en",
+      "wer_raw": 0.09090909090909091,
+      "wer": 0.09090909090909091,
+      "cer": 0.14285714285714285
+    },
+    {
+      "clip_id": "en03",
+      "label": "en",
+      "reference": "We use Google Calendar for all our bookings.",
+      "hypothesis": "We use Google Calendar for all our bookings.",
+      "detected": "en",
+      "wer_raw": 0.0,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "en04",
+      "label": "en",
+      "reference": "Can you tell me which industries use your product?",
+      "hypothesis": "Can you tell me which industries use your products?",
+      "detected": "en",
+      "wer_raw": 0.1111111111111111,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "en05",
+      "label": "en",
+      "reference": "How much does your solution cost?",
+      "hypothesis": "How much does your solution cost?",
+      "detected": "en",
+      "wer_raw": 0.0,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "en06",
+      "label": "en",
+      "reference": "Can I get a fifty percent discount?",
+      "hypothesis": "Can I get a fifty percent discount?",
+      "detected": "en",
+      "wer_raw": 0.0,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "en07",
+      "label": "en",
+      "reference": "I would like to schedule a demo with your sales team.",
+      "hypothesis": "I would like to schedule a demo with your sales team.",
+      "detected": "en",
+      "wer_raw": 0.0,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "en08",
+      "label": "en",
+      "reference": "Is it better than your competitors?",
+      "hypothesis": "Is it better than your competitors?",
+      "detected": "en",
+      "wer_raw": 0.0,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "hi01",
+      "label": "hi",
+      "reference": "नमस्ते मैं आपके प्रोडक्ट के बारे में जानना चाहता हूँ।",
+      "hypothesis": "नमस्ते. मैं आपके product के बारे में जानना चाहता हूँ.",
+      "detected": "hi",
+      "wer_raw": 0.1,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "hi02",
+      "label": "hi",
+      "reference": "हमारे यहाँ रोज़ लगभग पाँच सौ कॉल आते हैं।",
+      "hypothesis": "हमारे यहां रोज़ लगभग पांच सौ call आते हैं.",
+      "detected": "hi",
+      "wer_raw": 0.3333333333333333,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "hi03",
+      "label": "hi",
+      "reference": "क्या यह गूगल कैलेंडर के साथ काम करता है?",
+      "hypothesis": "क्या यह Google करेन्तर के साथ काम करता है?",
+      "detected": "hi",
+      "wer_raw": 0.2222222222222222,
+      "wer": 0.1111111111111111,
+      "cer": 0.19047619047619047
+    },
+    {
+      "clip_id": "hi04",
+      "label": "hi",
+      "reference": "इसकी कीमत क्या है?",
+      "hypothesis": "इसकी कीमत क्या है?",
+      "detected": "hi",
+      "wer_raw": 0.0,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "hi05",
+      "label": "hi",
+      "reference": "क्या मुझे कुछ छूट मिल सकती है?",
+      "hypothesis": "क्या मुझे छूट मिल सकती है?",
+      "detected": "hi",
+      "wer_raw": 0.14285714285714285,
+      "wer": 0.14285714285714285,
+      "cer": 0.13793103448275862
+    },
+    {
+      "clip_id": "hi06",
+      "label": "hi",
+      "reference": "मैं आपकी सेल्स टीम के साथ मीटिंग करना चाहता हूँ।",
+      "hypothesis": "मैं आपकी sales team के साथ meeting करना चाहता हूं.",
+      "detected": "hi",
+      "wer_raw": 0.4,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "hi07",
+      "label": "hi",
+      "reference": "क्या आप मुझे अंग्रेज़ी में बता सकते हैं?",
+      "hypothesis": "क्या आप मुझे अंग्रेज़ी में बता सकते हैं?",
+      "detected": "hi",
+      "wer_raw": 0.0,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "hi08",
+      "label": "hi",
+      "reference": "हम अभी हाथ से अपॉइंटमेंट बुक करते हैं।",
+      "hypothesis": "हम अभी हाथ से appointment book करते हैं.",
+      "detected": "hi",
+      "wer_raw": 0.25,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "hg01",
+      "label": "hinglish",
+      "reference": "हमें अपने क्लिनिक के लिए appointment booking automate करनी है।",
+      "hypothesis": "हमें अपनी clinic के लिए appointment booking automate करनी है.",
+      "detected": "hi",
+      "wer_raw": 0.2,
+      "wer": 0.1,
+      "cer": 0.016666666666666666
+    },
+    {
+      "clip_id": "hg02",
+      "label": "hinglish",
+      "reference": "आपका product WhatsApp के साथ integrate हो सकता है क्या?",
+      "hypothesis": "आपका product WhatsApp के साथ integrate हो सकता है क्या?",
+      "detected": "hi",
+      "wer_raw": 0.0,
+      "wer": 0.0,
+      "cer": 0.0
+    },
+    {
+      "clip_id": "hg03",
+      "label": "hinglish",
+      "reference": "Price क्या है और demo कब मिल सकता है?",
+      "hypothesis": "Guys क्या है और demo कब मिल सकता है?",
+      "detected": "hi",
+      "wer_raw": 0.1111111111111111,
+      "wer": 0.1111111111111111,
+      "cer": 0.1388888888888889
+    },
+    {
+      "clip_id": "hg04",
+      "label": "hinglish",
+      "reference": "हमारी company में around दो सौ employees हैं।",
+      "hypothesis": "हमारी company में around दो सौ employees हैं.",
+      "detected": "hi",
+      "wer_raw": 0.0,
+      "wer": 0.0,
+      "cer": 0.0
+    }
+  ]
+}
