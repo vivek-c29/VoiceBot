@@ -41,7 +41,7 @@ resources:
   sales_email: sales@voxaflow.example
 
 # Sarvam text-to-speech. Same female voice for both languages so the bot keeps
-# one identity; only the language code changes. Hindi switching is added in 1.2.
+# one identity; only the language code changes, picked from each reply's script.
 voice:
   model: bulbul:v3
   speaker: ritu
@@ -62,3 +62,6 @@ stt:
 # but adds that delay to every reply.
 turn:
   min_endpointing_delay: 0.5
+  # Hindi callers often pause mid-sentence; a longer wait stops one utterance
+  # being split into two turns. Applied when the conversation switches to Hindi.
+  min_endpointing_delay_hi: 0.9
